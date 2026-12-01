@@ -725,21 +725,170 @@ function updateProgress(){
   document.getElementById("progressFill").style.width=pct+"%";
   document.getElementById("progressCount").textContent=currentCompleted+" leçon(s) terminée(s) sur "+currentTotal;
 }
+function cleanLessonHTML(html){
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+
+  const allowedTags = new Set([
+    "H1","H2","H3","H4",
+    "P","BR","HR",
+    "UL","OL","LI",
+    "STRONG","B","EM","I","U",
+    "BLOCKQUOTE",
+    "TABLE","THEAD","TBODY","TR","TH","TD",
+    "A","DIV","SPAN"
+  ]);
+
+  const dangerousTags = new Set([
+    "SCRIPT","STYLE","IFRAME","OBJECT","EMBED",
+    "FORM","INPUT","BUTTON","VIDEO","AUDIO",
+    "SVG","MATH"
+  ]);
+
+  function cleanNode(node){
+    if(node.nodeType === Node.TEXT_NODE){
+      return document.createTextNode(node.textContent || "");
+    }
+
+    if(node.nodeType !== Node.ELEMENT_NODE){
+      return document.createDocumentFragment();
+    }
+
+    const tag = node.tagName;
+
+    if(dangerousTags.has(tag)){
+      return document.createDocumentFragment();
+    }
+
+    const children = document.createDocumentFragment();
+
+    Array.from(node.childNodes).forEach(child => {
+      children.appendChild(cleanNode(child));
+    });
+
+    if(!allowedTags.has(tag)){
+      return children;
+    }
+
+    const cleanElement = document.createElement(tag.toLowerCase());
+
+    if(tag === "A"){
+      const href = node.getAttribute("href") || "";
+
+      if(
+        href.startsWith("https://") ||
+        href.startsWith("http://") ||
+        href.startsWith("mailto:")
+      ){
+        cleanElement.setAttribute("href", href);
+        cleanElement.setAttribute("target", "_blank");
+        cleanElement.setAttribute("rel", "noopener noreferrer");
+      }
+    }
+
+    cleanElement.appendChild(children);
+    return cleanElement;
+  }
+
+  const result = document.createElement("div");
+
+  Array.from(doc.body.childNodes).forEach(node => {
+    result.appendChild(cleanNode(node));
+  });
+
+  return result.innerHTML;
+}
+
+
+function formatPlainLessonText(text){
+  const escapeHTML = value => String(value || "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[c])
+  );
+
+  const cleanText = String(text || "").trim();
+
+  if(!cleanText){
+    return "<p>Le contenu de cette leçon sera bientôt disponible.</p>";
+  }
+
+  return cleanText
+    .split(/\n\s*\n/)
+    .map(paragraph =>
+      "<p>" + escapeHTML(paragraph).replace(/\n/g,"<br>") + "</p>"
+    )
+    .join("");
+}
+
+
 function openLesson(lesson,module){
-  currentLesson=lesson;
-  document.getElementById("readerTitle").textContent=lesson.title||lesson.name||"Leçon";
-  const content=lesson.content||lesson.lesson_content||lesson.description||"Contenu de cette leçon à venir.";
-  document.getElementById("readerContent").textContent=content;
+  currentLesson = lesson;
+
+  document.getElementById("readerTitle").textContent =
+    lesson.title || lesson.name || "Leçon";
+
+  const content =
+    lesson.content ||
+    lesson.lesson_content ||
+    lesson.description ||
+    "Contenu de cette leçon à venir.";
+
+  const readerContent = document.getElementById("readerContent");
+
+  const containsHTML = /<\/?[a-z][\s\S]*?>/i.test(content);
+
+  if(containsHTML){
+    readerContent.innerHTML = cleanLessonHTML(content);
+  }else{
+    readerContent.innerHTML = formatPlainLessonText(content);
+  }
+
   document.getElementById("readerVideo").replaceChildren();
-  const videoUrl=lesson.video_url||lesson.video||lesson.video_link;
-  if(videoUrl){const link=document.createElement("a");link.href=videoUrl;link.target="_blank";link.rel="noopener";link.textContent="Ouvrir la vidéo de la leçon";document.getElementById("readerVideo").appendChild(link);}
+
+  const videoUrl = lesson.video_url || lesson.video || lesson.video_link;
+
+  if(videoUrl){
+    const link = document.createElement("a");
+    link.href = videoUrl;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Ouvrir la vidéo de la leçon";
+    document.getElementById("readerVideo").appendChild(link);
+  }
+
   document.getElementById("readerDocument").replaceChildren();
-  const docUrl=lesson.document_url||lesson.document_link||lesson.pdf_url;
-  if(docUrl){const link=document.createElement("a");link.href=docUrl;link.target="_blank";link.rel="noopener";link.textContent="Consulter le document / PDF";document.getElementById("readerDocument").appendChild(link);}
+
+  const docUrl =
+    lesson.document_url ||
+    lesson.document_link ||
+    lesson.pdf_url;
+
+  if(docUrl){
+    const link = document.createElement("a");
+    link.href = docUrl;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.textContent = "Consulter le document / PDF";
+    document.getElementById("readerDocument").appendChild(link);
+  }
+
   setVisibleSections({reader:true});
-  const tutor=document.getElementById("malikTutor");tutor.hidden=false;
-  malikHistory=[];document.getElementById("malikMessages").textContent="Bonjour ! Je suis le professeur Malik. Posez-moi une question sur cette leçon.";
-  document.getElementById("tutorVideo").href=videoUrl||"#";
+
+  const tutor = document.getElementById("malikTutor");
+  tutor.hidden = false;
+
+  malikHistory = [];
+
+  document.getElementById("malikMessages").textContent =
+    "Bonjour ! Je suis le professeur Malik. Posez-moi une question sur cette leçon.";
+
+  document.getElementById("tutorVideo").href = videoUrl || "#";
 }
 function returnToModules(){setVisibleSections({detail:true});}
 function escapeHtml(text){return String(text||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
