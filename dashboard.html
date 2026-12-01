@@ -441,57 +441,96 @@ async function requestEnrollment(course,button){
 
       if(!reference || !reference.trim()){
 
-        alert("Votre paiement est créé. Vous pourrez transmettre la référence et le justificatif après.");
+       async function loadCatalog(){
 
-      }else{
+  const list=document.getElementById("catalogList");
+  list.replaceChildren();
 
-        const fileInput=document.createElement("input");
-        fileInput.type="file";
-        fileInput.accept="image/jpeg,image/png,application/pdf";
+  const {data:courses,error}=await sb.from("courses")
+    .select("id,title,description,category,price")
+    .eq("status","published")
+    .order("title");
 
-        const file=await new Promise(resolve=>{
-          fileInput.onchange=()=>resolve(fileInput.files[0]||null);
-          fileInput.click();
-        });
+  if(error){
+    showMessage("catalogMessage","Erreur : "+error.message,"error");
+    return;
+  }
 
-        if(file){
+  if(!courses?.length){
+    showMessage("catalogMessage","Aucune formation publiée.");
+    return;
+  }
 
-          if(file.size>5*1024*1024){
-            throw new Error("Le justificatif dépasse la limite de 5 Mo.");
-          }
+  document.getElementById("catalogMessage").hidden=true;
 
-          const extension=file.name.split(".").pop().toLowerCase();
-          const allowed=["jpg","jpeg","png","pdf"];
+  courses.forEach(course=>{
 
-          if(!allowed.includes(extension)){
-            throw new Error("Format accepté : JPG, PNG ou PDF.");
-          }
+    const price=Number(course.price||0);
+    const isFree=price===0;
 
-          const path=currentUser.id+"/"+paymentId+"_"+Date.now()+"."+extension;
+    const existing=enrollments.find(e=>e.course_id===course.id);
+    const status=String(existing?.status||"").toLowerCase();
 
-          const {error:uploadError}=await sb.storage
-            .from("payment-proofs")
-            .upload(path,file,{upsert:false});
+    let label="Demander mon inscription";
+    let disabled=false;
+    let callback;
 
-          if(uploadError)throw uploadError;
+    // Formation déjà accessible
+    if(existing && [
+      "active",
+      "approved",
+      "paid",
+      "enrolled",
+      "completed"
+    ].includes(status)){
 
-          const {error:proofError}=await sb.rpc(
-            "submit_payment_proof",
-            {
-              p_payment_id:paymentId,
-              p_transaction_reference:reference.trim(),
-              p_proof_url:path
-            }
-          );
+      label="Accéder à la formation";
+      callback=()=>openCourse(course);
 
-          if(proofError)throw proofError;
+    }
 
-          alert("Justificatif transmis avec succès. Votre paiement attend la vérification de GKIMMO.");
+    // Inscription en attente pour une formation payante
+    else if(existing && status==="pending" && !isFree){
 
-        }else{
+      label="Paiement en attente";
+      disabled=true;
+      callback=()=>{};
 
-          alert("Aucun justificatif sélectionné. Votre demande reste en attente.");
+    }
 
+    // Formation gratuite
+    else if(isFree){
+
+      label="S'inscrire gratuitement";
+      callback=()=>requestEnrollment(
+        course,
+        card.querySelector("button")
+      );
+
+    }
+
+    // Formation payante
+    else{
+
+      label="Demander mon inscription";
+      callback=()=>requestEnrollment(
+        course,
+        card.querySelector("button")
+      );
+
+    }
+
+    const card=makeCourseCard(
+      course,
+      label,
+      callback||(()=>{}),
+      disabled
+    );
+
+    list.appendChild(card);
+
+  });
+}
         }
       }
     }
