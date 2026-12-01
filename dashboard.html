@@ -5,202 +5,561 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace apprenant | API-GKIMMO</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#faf8f2;color:#29251f;line-height:1.6}
-header{background:#38231f;color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#faf8f2;color:#29251f;line-height:1.6}
+header{background:#38231f;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .logo{font-weight:bold;color:#e8c77c}.logo small{display:block;color:white;font-size:10px}
-.actions{display:flex;gap:10px}.actions a,.actions button{color:white;background:transparent;border:1px solid #bda17d;border-radius:5px;padding:9px 12px;text-decoration:none;cursor:pointer}
-main{max-width:1100px;margin:28px auto;padding:0 16px}.welcome{background:linear-gradient(120deg,#38231f,#684632);color:white;padding:25px;border-radius:12px}
-.eyebrow{color:#e8c77c;font-size:12px;font-weight:bold;letter-spacing:1.5px}.welcome h1{margin:8px 0;font-size:clamp(25px,4vw,36px)}
-.grid,.course-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin:18px 0}
-.card,.course,.reader{background:white;border:1px solid #eee5d9;border-radius:10px;padding:18px;margin-bottom:14px}
-.card h2,.course h3{color:#513529;margin:0 0 9px}.card p,.course p{color:#766d65;font-size:14px}
-.kicker{font-size:12px;text-transform:uppercase;color:#8a6b43;font-weight:bold}.section-title{margin:28px 0 12px;color:#432c23}
+.actions{display:flex;gap:10px}
+.actions a,.actions button{color:white;background:transparent;border:1px solid #bda17d;border-radius:5px;padding:9px 12px;text-decoration:none;cursor:pointer}
+main{max-width:1100px;margin:30px auto;padding:0 18px}
+.welcome{background:linear-gradient(120deg,#38231f,#684632);color:white;padding:28px;border-radius:12px}
+.eyebrow{color:#e8c77c;font-size:12px;font-weight:bold;letter-spacing:1.5px}
+.welcome h1{margin:8px 0;font-size:clamp(25px,4vw,36px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:20px 0}
+.card,.course{background:white;border:1px solid #eee5d9;border-radius:10px;padding:20px;margin-bottom:14px}
+.card h2,.course h3{color:#513529;margin:0 0 9px}
+.card p,.course p{color:#766d65;font-size:14px}
+.kicker{font-size:12px;text-transform:uppercase;color:#8a6b43;font-weight:bold}
+.section-title{margin:30px 0 12px;color:#432c23}
+.course-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .pill{display:inline-block;background:#f3ead8;color:#72512c;padding:4px 9px;border-radius:20px;font-size:11px}
-.free-badge{display:inline-block;background:#e5f5e9;color:#17613a;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:bold}
-.paid-badge{display:inline-block;background:#e7eef8;color:#234b7b;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:bold}
 .notice{padding:13px 15px;border-radius:7px;background:#f3ead8;color:#513529;font-size:14px;margin:14px 0}
-.error{background:#fce8e6;color:#8b2118}.success{background:#e5f5e9;color:#17613a}
+.error{background:#fce8e6;color:#8b2118}
+.success{background:#e5f5e9;color:#17613a}
 button.primary,.back-button{background:#684632;color:white;border:0;border-radius:6px;padding:10px 14px;cursor:pointer;margin-top:10px}
-button:disabled{opacity:.6;cursor:wait}.progress-track{height:12px;background:#eee5d9;border-radius:10px;overflow:hidden;margin:10px 0}
-.progress-fill{height:100%;background:#66834b;width:0%;transition:width .2s}.progress-label{font-size:13px;font-weight:bold;color:#513529}
+button:disabled{opacity:.6;cursor:wait}
+.progress-track{height:12px;background:#eee5d9;border-radius:10px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;background:#66834b;width:0%;transition:width .2s}
+.progress-label{font-size:13px;font-weight:bold;color:#513529}
 .lesson-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#faf8f2;padding:12px;border-radius:7px;margin:9px 0}
-.lesson-row input{width:19px;height:19px;accent-color:#684632}.lesson-open{background:none;border:0;color:#684632;text-decoration:underline;text-align:left;cursor:pointer;padding:4px;flex:1}
-.reader-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}.reader iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:12px}
-.reader a{color:#684632}.muted{font-size:12px;color:#766d65;margin-top:25px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filters button{border:1px solid #d8c7a8;background:white;color:#513529;border-radius:20px;padding:8px 13px;cursor:pointer}
-.filters button.active{background:#684632;color:white;border-color:#684632}
-.tutor-layout{display:flex;gap:14px;align-items:center}.avatar{width:88px;height:88px;border-radius:50%;background:#ead9bc;flex:none}
-.tutor-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.tutor-tools button{background:#f3ead8;color:#513529;border:1px solid #d8c7a8;border-radius:6px;padding:9px 12px;cursor:pointer}
-textarea{width:100%;padding:10px;border:1px solid #d8c7a8;border-radius:7px;font:inherit}
+.lesson-row input{width:19px;height:19px;accent-color:#684632}
+.lesson-open{background:none;border:0;color:#684632;text-decoration:underline;text-align:left;cursor:pointer;padding:4px;flex:1}
+.reader{background:white;border:1px solid #eee5d9;border-radius:10px;padding:20px;margin:18px 0}
+.reader-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.reader iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:12px}
+.reader a{color:#684632}
+.muted{font-size:12px;color:#766d65;margin-top:25px}
+.avatar{width:104px;height:104px;border-radius:50%;overflow:hidden;border:3px solid #d8c7a8;flex:none;background:#efe5d4}
+.avatar svg{width:100%;height:100%;display:block}
+.avatar .mouth,.avatar .eye{transform-box:fill-box;transform-origin:center}
+.avatar .eye{animation:blink 4.5s infinite}
+.avatar.speaking{box-shadow:0 0 0 5px rgba(102,131,75,.45);animation:pulse 1.1s infinite}
+.avatar.speaking .mouth{animation:talk .26s infinite alternate}
+@keyframes talk{from{transform:scaleY(.7)}to{transform:scaleY(3.4)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(102,131,75,.45)}50%{box-shadow:0 0 0 8px rgba(102,131,75,.15)}}
+.tutor-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tutor-tools button{background:#f3ead8;color:#513529;border:1px solid #d8c7a8;border-radius:6px;padding:9px 12px;cursor:pointer;font-size:13px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo">API-GKIMMO<small>ESPACE APPRENANT</small></div>
-  <div class="actions"><a href="index.html">Accueil</a><button id="logoutBtn">Déconnexion</button></div>
+<div class="logo">API-GKIMMO<small>ESPACE APPRENANT</small></div>
+<div class="actions">
+<a href="index.html">Accueil</a>
+<button id="logoutBtn">Déconnexion</button>
+</div>
 </header>
+
 <main>
 <section class="welcome">
-  <div class="eyebrow">VOTRE PARCOURS DE FORMATION</div>
-  <h1>Bienvenue, <span id="learnerName">apprenant</span> !</h1>
-  <p>Retrouvez vos formations et suivez votre parcours pédagogique.</p>
+<div class="eyebrow">VOTRE PARCOURS DE FORMATION</div>
+<h1>Bienvenue, <span id="learnerName">apprenant</span> !</h1>
+<p>Retrouvez vos formations et suivez votre parcours pédagogique.</p>
 </section>
+
 <div class="grid">
-  <section class="card"><div class="kicker">Mon profil</div><h2 id="profileName">Chargement...</h2><p id="profileEmail"></p></section>
-  <section class="card"><div class="kicker">Mes formations</div><h2 id="enrollmentCount">0</h2><p>Formations accessibles.</p></section>
-  <section class="card"><div class="kicker">Mes certificats</div><h2>À venir</h2><p>Disponibles après validation des évaluations.</p></section>
+<section class="card">
+<div class="kicker">Mon profil</div>
+<h2 id="profileName">Chargement...</h2>
+<p id="profileEmail"></p>
+</section>
+<section class="card">
+<div class="kicker">Mes formations</div>
+<h2 id="enrollmentCount">0</h2>
+<p>Formations validées.</p>
+</section>
+<section class="card">
+<div class="kicker">Mes certificats</div>
+<h2>À venir</h2>
+<p>Disponibles après validation des évaluations.</p>
+</section>
 </div>
+
 <section id="myCoursesSection">
-  <h2 class="section-title">Mes formations</h2><div id="myCoursesMessage" class="notice">Chargement...</div><div id="myCoursesList" class="course-list"></div>
+<h2 class="section-title">Mes formations</h2>
+<div id="myCoursesMessage" class="notice">Chargement...</div>
+<div id="myCoursesList" class="course-list"></div>
 </section>
+
 <section id="courseDetail" hidden>
-  <button class="back-button" id="backButton">← Retour à mes formations</button>
-  <h2 class="section-title" id="detailTitle"></h2><p id="detailDescription"></p>
-  <div class="card"><div class="progress-label" id="progressLabel">Progression : 0%</div><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><p id="progressCount">0 leçon terminée</p></div>
-  <div id="modulesMessage" class="notice">Chargement...</div><div id="modulesList"></div>
-  <div class="card"><h3>Évaluations et examens</h3><p id="evaluationListMessage">Les évaluations seront affichées ici lorsqu'elles seront configurées.</p><div id="evaluationList"></div><div id="evaluationWorkspace" hidden></div></div>
-  <div class="card" id="humanSpace"><h3>Cours en direct avec les formateurs</h3><div id="liveList" class="notice">Les séances en direct seront affichées ici lorsqu'elles seront configurées.</div>
-    <h3>Poser une question à un formateur</h3><textarea id="hqText" rows="3" maxlength="2000" placeholder="Votre question pour le formateur..."></textarea><button id="hqSend" class="primary" type="button">Envoyer au formateur</button><p id="hqStatus" class="muted"></p><div id="hqList"></div>
-  </div>
+<button class="back-button" id="backButton">← Retour à mes formations</button>
+<h2 class="section-title" id="detailTitle"></h2>
+<p id="detailDescription"></p>
+<div class="card">
+<div class="progress-label" id="progressLabel">Progression : 0%</div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<p id="progressCount">0 leçon terminée</p>
+</div>
+<div id="modulesMessage" class="notice">Chargement...</div>
+<div id="modulesList"></div>
+  <div class="card" id="courseEvaluations">
+  <h3>Évaluations et examens</h3>
+  <p id="evaluationListMessage">Chargement des évaluations...</p>
+  <div id="evaluationList"></div>
+  <div id="evaluationWorkspace" hidden></div>
+</div>
+<div class="card" id="humanSpace">
+  <h3>Cours en direct avec les formateurs</h3>
+  <div id="liveList" class="notice">Chargement...</div>
+  <h3 style="margin-top:18px">Poser une question à un formateur</h3>
+  <textarea id="hqText" rows="3" maxlength="2000" placeholder="Votre question pour le formateur..." style="width:100%"></textarea>
+  <button id="hqSend" class="primary" type="button">Envoyer au formateur</button>
+  <p id="hqStatus" class="muted"></p>
+  <div id="hqList"></div>
+</div>
 </section>
+
 <section id="lessonReader" hidden>
-  <button class="back-button" id="backToModules">← Retour aux leçons</button>
-  <div class="reader card"><span class="pill">COURS API-GKIMMO</span><h2 id="readerTitle"></h2><div id="readerContent" class="reader-content"></div><div id="readerVideo"></div><div id="readerDocument"></div>
-    <div id="malikTutor" class="card" hidden>
-      <div class="tutor-layout"><div id="tutorAvatar" class="avatar" aria-hidden="true">👨🏾‍🏫</div><div><h3 id="malikTitle">Professeur IA Malik</h3><p>Votre professeur IA vous accompagne et peut répondre à vos questions à voix haute.</p></div></div>
-      <div class="tutor-tools"><button id="tutorExplain" type="button">💬 Explique-moi la leçon</button><button id="tutorVoice" type="button">🔊 Lire la réponse</button><button id="tutorStop" type="button">⏹ Arrêter</button><a id="tutorVideo" href="#" target="_blank" rel="noopener">🎬 Voir la leçon en vidéo</a></div>
-      <div id="malikMessages" class="notice" style="min-height:100px;white-space:pre-wrap">Bonjour ! Je suis le professeur Malik. Quelle notion souhaitez-vous approfondir ?</div>
-      <textarea id="malikQuestion" rows="3" placeholder="Écrivez votre question, ou utilisez le micro..."></textarea>
-      <button id="malikSend" class="primary" type="button">Envoyer ma question</button><button id="malikMic" class="primary" type="button" style="background:#66834b;margin-left:8px">🎤 Parler</button><p id="malikStatus" class="muted"></p>
+<button class="back-button" id="backToModules">← Retour aux leçons</button>
+<div class="reader">
+<span class="pill">COURS API-GKIMMO</span>
+<h2 id="readerTitle"></h2>
+<div id="readerContent" class="reader-content"></div>
+<div id="readerVideo"></div>
+<div id="readerDocument"></div>
+<div id="malikTutor" hidden class="card" style="margin-top:20px;border:1px solid #d8c7a8">
+  <div style="display:flex;gap:14px;align-items:center">
+    <div id="tutorAvatar" class="avatar"></div>
+    <div>
+      <h3 id="malikTitle">Professeur IA</h3>
+      <p>Votre professeur IA vous accompagne et vous répond à voix haute.</p>
     </div>
   </div>
+  <div class="tutor-tools">
+    <button id="tutorExplain" type="button">💬 Explique-moi la leçon</button>
+    <button id="tutorVoice" type="button">🔊 Voix activée</button>
+    <button id="tutorStop" type="button">⏹ Arrêter</button>
+    <a id="tutorVideo" href="#" target="_blank" rel="noopener" style="display:inline-block;background:#684632;color:#fff;text-decoration:none;border-radius:6px;padding:9px 12px;font-size:13px">🎬 Voir la leçon en vidéo</a>
+  </div>
+
+  <div id="malikMessages" class="notice" style="min-height:100px;white-space:pre-wrap">
+    Bonjour ! Je suis le professeur Malik. Quelle notion de cette leçon souhaitez-vous approfondir ?
+  </div>
+
+  <textarea id="malikQuestion" rows="3"
+    placeholder="Écrivez votre question, ou touchez le micro..."
+    style="width:100%;margin-top:12px"></textarea>
+
+  <button id="malikSend" class="primary" type="button">
+    Envoyer ma question
+  </button>
+  <button id="malikMic" class="primary" type="button" style="background:#66834b;margin-left:8px">🎤 Parler</button>
+
+  <p id="malikStatus" class="muted"></p>
+</div></div>
 </section>
-<section id="pendingPaymentsSection" hidden><h2 class="section-title">Mes paiements en attente</h2><div id="pendingPaymentsMessage" class="notice"></div><div id="pendingPaymentsList"></div></section>
-<section>
-  <h2 class="section-title">Catalogue des formations</h2><p>Découvrez les formations gratuites et payantes de l'Académie Professionnelle de l'Immobilier GKIMMO.</p>
-  <div class="filters" id="catalogFilters"><button type="button" class="active" data-filter="all">Toutes</button><button type="button" data-filter="free">Gratuites</button><button type="button" data-filter="paid">Payantes</button></div>
-  <div id="catalogMessage" class="notice">Chargement...</div><div id="catalogList" class="course-list"></div>
+
+<section> 
+<section id="pendingPaymentsSection" hidden>
+  <h2 class="section-title">Mes paiements en attente</h2>
+  <div id="pendingPaymentsMessage" class="notice"></div>
+  <div id="pendingPaymentsList"></div>
 </section>
+  
+<h2 class="section-title">Catalogue des formations</h2>
+<p>Choisissez une formation et envoyez votre demande d'inscription à GKIMMO.</p>
+<div id="catalogMessage" class="notice">Chargement...</div>
+<div id="catalogList" class="course-list"></div>
+</section>
+
 <p class="muted">Académie Professionnelle de l'Immobilier GKIMMO</p>
 </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');}
 </script>
 <script>
+if(!window.supabase){
+  (function(){
+    var fail={data:null,error:{message:"Connexion au serveur impossible. Vérifiez votre réseau puis réessayez."}};
+    var wait=function(){return Promise.resolve(fail);};
+    var chain=function(){var f=function(){return p;};var p=new Proxy(f,{get:function(t,k){return k==="then"?function(res){res(fail);}:p;},apply:function(){return p;}});return p;};
+    window.supabase={createClient:function(){return{auth:{getSession:wait,getUser:wait,onAuthStateChange:function(){return{data:{subscription:{unsubscribe:function(){}}}};},signOut:wait},from:chain,rpc:chain,functions:{invoke:function(){return Promise.resolve(fail);}},storage:{from:chain}};}};
+    document.addEventListener("DOMContentLoaded",function(){
+      var d=document.createElement("div");
+      d.style.cssText="position:sticky;top:0;z-index:99;background:#fce8e6;color:#8b2118;padding:12px 16px;font:14px Arial,sans-serif";
+      d.textContent="Connexion au serveur impossible (réseau lent ou bloqué). ";
+      var b=document.createElement("button");b.textContent="Réessayer";b.style.marginLeft="8px";
+      b.onclick=function(){location.reload();};
+      d.appendChild(b);document.body.insertBefore(d,document.body.firstChild);
+    });
+  })();
+}
+</script>
+<script>
 const SUPABASE_URL="https://uhrmfqsrxnmrdfiwcazm.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_KumzgRkeVpfJZOgJ5vOfgw_cfcN7A7A";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
-const validStatuses=["active","approved","paid","enrolled","completed"];
-let currentUser=null,enrollments=[],currentCourse=null,currentLesson=null,malikHistory=[],catalogCourses=[],catalogFilter="all";
-let currentTotal=0,currentCompleted=0;
-function el(id){return document.getElementById(id)}
-function showMessage(id,text,type="normal"){const e=el(id);if(!e)return;e.textContent=text;e.className="notice";if(type==="error")e.classList.add("error");if(type==="success")e.classList.add("success");e.hidden=false}
+
+const validStatuses=["active","approved","paid","enrolled"];
+let currentUser=null;
+let enrollments=[];
+let currentCourse=null;
+let currentLesson=null;
+let malikHistory=[];
+let currentTotal=0;
+let currentCompleted=0;
+function showMessage(id,text,type="normal"){
+  const element=document.getElementById(id);
+  if(!element)return;
+
+  element.textContent=text;
+  element.className="notice";
+
+  if(type==="error"){
+    element.classList.add("error");
+  }
+
+  element.hidden=false;
+  }
+    
+
 function makeCourseCard(course,label,callback,disabled=false){
-  const article=document.createElement("article");article.className="course";
-  const category=document.createElement("span");category.className="pill";category.textContent=course.category||"Formation";
-  const isFree=Number(course.price||0)===0;const badge=document.createElement("span");badge.className=isFree?"free-badge":"paid-badge";badge.textContent=isFree?"FORMATION GRATUITE":"FORMATION PAYANTE";
-  const title=document.createElement("h3");title.textContent=course.title||"Formation";
-  const description=document.createElement("p");description.textContent=course.description||"Description à venir.";
-  const price=document.createElement("p");price.style.fontWeight="bold";price.textContent=isFree?"0 FCFA — GRATUIT":"Tarif : "+Number(course.price).toLocaleString("fr-FR")+" FCFA";
-  const button=document.createElement("button");button.className="primary";button.textContent=label;button.disabled=disabled;button.addEventListener("click",callback);
-  article.append(category,badge,title,description,price,button);return article;
+const article=document.createElement("article");
+article.className="course";
+const category=document.createElement("span");
+category.className="pill";
+category.textContent=course.category||"Formation";
+const title=document.createElement("h3");
+title.textContent=course.title||"Formation";
+const description=document.createElement("p");
+description.textContent=course.description||"Description à venir.";
+const price=document.createElement("p");
+price.textContent=course.price!=null?"Tarif : "+course.price+" FCFA":"Tarif à préciser";
+const button=document.createElement("button");
+button.className="primary";
+button.textContent=label;
+button.disabled=disabled;
+button.addEventListener("click",callback);
+article.append(category,title,description,price,button);
+return article;
 }
+
 async function loadMyCourses(){
-  const list=el("myCoursesList");list.replaceChildren();
-  const {data,error}=await sb.from("enrollments").select("course_id,status").eq("user_id",currentUser.id);
-  if(error){showMessage("myCoursesMessage","Erreur : "+error.message,"error");return;}
-  enrollments=data||[];const accessible=enrollments.filter(e=>validStatuses.includes(String(e.status||"").toLowerCase()));
-  const ids=[...new Set(accessible.map(e=>e.course_id).filter(Boolean))];el("enrollmentCount").textContent=ids.length;
-  if(!ids.length){showMessage("myCoursesMessage","Vous n'avez pas encore de formation accessible. Consultez le catalogue.");return;}
-  const {data:courses,error:courseError}=await sb.from("courses").select("id,title,description,category,price").in("id",ids);
-  if(courseError){showMessage("myCoursesMessage","Impossible de charger vos formations : "+courseError.message,"error");return;}
-  el("myCoursesMessage").hidden=true;(courses||[]).forEach(course=>list.appendChild(makeCourseCard(course,"Accéder à la formation",()=>openCourse(course))));
+const list=document.getElementById("myCoursesList");
+list.replaceChildren();
+
+const {data,error}=await sb.from("enrollments")
+.select("course_id,status").eq("user_id",currentUser.id);
+
+if(error){
+showMessage("myCoursesMessage","Erreur : "+error.message,"error");
+return;
 }
+
+enrollments=data||[];
+const approved=enrollments.filter(e=>validStatuses.includes(String(e.status||"").toLowerCase()));
+const ids=[...new Set(approved.map(e=>e.course_id).filter(Boolean))];
+document.getElementById("enrollmentCount").textContent=ids.length;
+
+if(!ids.length){
+showMessage("myCoursesMessage","Vous n'avez pas encore de formation validée. Consultez le catalogue.");
+return;
+}
+
+const {data:courses,error:courseError}=await sb.from("courses")
+.select("id,title,description,category,price").in("id",ids);
+
+if(courseError){
+showMessage("myCoursesMessage","Impossible de charger vos formations.","error");
+return;
+}
+
+document.getElementById("myCoursesMessage").hidden=true;
+(courses||[]).forEach(course=>{
+list.appendChild(makeCourseCard(course,"Accéder à la formation",()=>openCourse(course)));
+});
+}
+
+
 async function requestEnrollment(course,button){
   const existing=enrollments.find(e=>e.course_id===course.id);
-  if(existing){const status=String(existing.status||"").toLowerCase();if(validStatuses.includes(status)){alert("Vous êtes déjà inscrit à cette formation.");return;}if(status==="pending"){alert("Une demande est déjà en attente pour cette formation.");return;}}
-  if(Number(course.price||0)===0){
-    button.disabled=true;button.textContent="Inscription en cours...";
-    try{
-      const {error}=await sb.from("enrollments").insert({user_id:currentUser.id,course_id:course.id,status:"enrolled"});
-      if(error)throw error;alert("Inscription gratuite réussie ! Vous pouvez maintenant accéder à la formation.");
-      await loadMyCourses();await loadCatalog();
-    }catch(e){alert("Inscription gratuite impossible : "+e.message);}
-    finally{button.disabled=false;button.textContent="Commencer gratuitement";}
+
+  if(existing){
+    const status=String(existing.status||"").toLowerCase();
+
+    if(validStatuses.includes(status)){
+      alert("Vous êtes déjà inscrit à cette formation.");
+      return;
+    }
+
+    if(status==="pending"){
+      alert("Une demande est déjà en attente pour cette formation.");
+      return;
+    }
+  }
+
+  const choice=prompt(
+    "CHOISISSEZ VOTRE MOYEN DE PAIEMENT :\n\n"+
+    "1 - Orange Money\n"+
+    "2 - Wave\n"+
+    "3 - Espèces à l'agence GKIMMO\n\n"+
+    "Saisissez 1, 2 ou 3."
+  );
+
+  if(!choice)return;
+
+  const methods={
+    "1":"Orange Money",
+    "2":"Wave",
+    "3":"Espèces"
+  };
+
+  const method=methods[choice.trim()];
+
+  if(!method){
+    alert("Choix invalide.");
     return;
   }
-  const choice=prompt("CHOISISSEZ VOTRE MOYEN DE PAIEMENT :\n\n1 - Orange Money\n2 - Wave\n3 - Espèces à l'agence GKIMMO\n\nSaisissez 1, 2 ou 3.");if(!choice)return;
-  const methods={"1":"Orange Money","2":"Wave","3":"Espèces"};const method=methods[choice.trim()];if(!method){alert("Choix invalide.");return;}
-  button.disabled=true;button.textContent="Création du paiement...";
+
+  button.disabled=true;
+  button.textContent="Création du paiement...";
+
   try{
-    const {data:paymentId,error:paymentError}=await sb.rpc("create_payment_request",{p_course_id:course.id,p_payment_method:method,p_transaction_reference:null});
+    const {data:paymentId,error:paymentError}=await sb.rpc(
+      "create_payment_request",
+      {
+        p_course_id:course.id,
+        p_payment_method:method,
+        p_transaction_reference:null
+      }
+    );
+
     if(paymentError)throw paymentError;
-    const {data:payment,error:readError}=await sb.from("payments").select("id,amount,registration_fee_amount,course_amount").eq("id",paymentId).single();
+
+    const {data:payment,error:readError}=await sb.from("payments")
+      .select("id,amount,registration_fee_amount,course_amount")
+      .eq("id",paymentId)
+      .single();
+
     if(readError)throw readError;
-    const {error:enrollmentError}=await sb.from("enrollments").insert({user_id:currentUser.id,course_id:course.id,status:"pending"});
+
+    const {error:enrollmentError}=await sb.from("enrollments").insert({
+      user_id:currentUser.id,
+      course_id:course.id,
+      status:"pending"
+    });
+
     if(enrollmentError)throw enrollmentError;
-    let instructions="FORMATION : "+course.title+"\nFrais d'inscription : "+payment.registration_fee_amount+" FCFA\nFormation : "+payment.course_amount+" FCFA\nTOTAL : "+payment.amount+" FCFA\n\n";
-    if(method==="Espèces"){instructions+="Présentez-vous à l'agence GKIMMO :\nHamdallaye - Bamako, rue 93, porte 119.\nVotre reçu sera délivré après confirmation du règlement.";alert(instructions);}
-    else{
-      instructions+="Moyen : "+method+"\nNuméro : +223 76 13 92 98\n\nEffectuez le paiement, puis préparez votre référence et votre justificatif.";alert(instructions);
+
+    let instructions=
+      "FORMATION : "+course.title+
+      "\nFrais d'inscription : "+payment.registration_fee_amount+" FCFA"+
+      "\nFormation : "+payment.course_amount+" FCFA"+
+      "\nTOTAL : "+payment.amount+" FCFA\n\n";
+
+    if(method==="Espèces"){
+      instructions+=
+        "Présentez-vous à l'agence GKIMMO :\n"+
+        "Hamdallaye - Bamako, rue 93, porte 119.\n"+
+        "Votre reçu sera délivré après confirmation du règlement.";
+      alert(instructions);
+    }else{
+      instructions+=
+        "Moyen : "+method+
+        "\nNuméro : +223 76 13 92 98"+
+        "\n\nEffectuez le paiement, puis préparez votre référence et votre justificatif.";
+
+      alert(instructions);
+
       const reference=prompt("Saisissez la référence de votre transaction :");
-      if(reference&&reference.trim()){
-        const fileInput=document.createElement("input");fileInput.type="file";fileInput.accept="image/jpeg,image/png,application/pdf";
-        const file=await new Promise(resolve=>{fileInput.onchange=()=>resolve(fileInput.files[0]||null);fileInput.click();});
-        if(file){if(file.size>5*1024*1024)throw new Error("Le justificatif dépasse 5 Mo.");const extension=file.name.split(".").pop().toLowerCase();if(!["jpg","jpeg","png","pdf"].includes(extension))throw new Error("Format accepté : JPG, PNG ou PDF.");
+
+      if(!reference || !reference.trim()){
+        alert("Votre paiement est créé. Vous pourrez transmettre la référence et le justificatif après.");
+      }else{
+        const fileInput=document.createElement("input");
+        fileInput.type="file";
+        fileInput.accept="image/jpeg,image/png,application/pdf";
+
+        const file=await new Promise(resolve=>{
+          fileInput.onchange=()=>resolve(fileInput.files[0]||null);
+          fileInput.click();
+        });
+
+        if(file){
+          if(file.size>5*1024*1024){
+            throw new Error("Le justificatif dépasse la limite de 5 Mo.");
+          }
+
+          const extension=file.name.split(".").pop().toLowerCase();
+          const allowed=["jpg","jpeg","png","pdf"];
+
+          if(!allowed.includes(extension)){
+            throw new Error("Format accepté : JPG, PNG ou PDF.");
+          }
+
           const path=currentUser.id+"/"+paymentId+"_"+Date.now()+"."+extension;
-          const {error:uploadError}=await sb.storage.from("payment-proofs").upload(path,file,{upsert:false});if(uploadError)throw uploadError;
-          const {error:proofError}=await sb.rpc("submit_payment_proof",{p_payment_id:paymentId,p_transaction_reference:reference.trim(),p_proof_url:path});if(proofError)throw proofError;
+
+          const {error:uploadError}=await sb.storage
+            .from("payment-proofs")
+            .upload(path,file,{upsert:false});
+
+          if(uploadError)throw uploadError;
+
+          const {error:proofError}=await sb.rpc(
+            "submit_payment_proof",
+            {
+              p_payment_id:paymentId,
+              p_transaction_reference:reference.trim(),
+              p_proof_url:path
+            }
+          );
+
+          if(proofError)throw proofError;
+
           alert("Justificatif transmis avec succès. Votre paiement attend la vérification de GKIMMO.");
-        }else alert("Aucun justificatif sélectionné. Votre demande reste en attente.");
-      }else alert("Votre paiement est créé. Vous pourrez transmettre la référence et le justificatif après.");
+        }else{
+          alert("Aucun justificatif sélectionné. Votre demande reste en attente.");
+        }
+      }
     }
-    await loadMyCourses();await loadCatalog();await loadPendingPayments();
-  }catch(e){alert("Erreur : "+(e.message||e));}
-  finally{button.disabled=false;button.textContent="Demander mon inscription";}
+
+    await loadMyCourses();
+    await loadCatalog();
+await loadPendingPayments();
+  }catch(error){
+    alert("Erreur : "+error.message);
+  }finally{
+    button.disabled=false;
+    button.textContent="Demander mon inscription";
+  }
 }
+
+
+  
+
 async function loadCatalog(){
-  const {data,error}=await sb.from("courses").select("id,title,description,category,price").eq("status","published").order("title");
-  if(error){showMessage("catalogMessage","Erreur : "+error.message,"error");return;}
-  if(!data?.length){showMessage("catalogMessage","Aucune formation publiée.");return;}
-  catalogCourses=data;el("catalogMessage").hidden=true;renderCatalog();
-}
-function renderCatalog(){
-  const list=el("catalogList");list.replaceChildren();
-  const filtered=catalogCourses.filter(c=>catalogFilter==="free"?Number(c.price||0)===0:catalogFilter==="paid"?Number(c.price||0)>0:true);
-  if(!filtered.length){showMessage("catalogMessage","Aucune formation dans cette catégorie.");return;}
-  el("catalogMessage").hidden=true;
-  filtered.forEach(course=>{
-    const existing=enrollments.find(e=>e.course_id===course.id);const isFree=Number(course.price||0)===0;
-    let label=isFree?"Commencer gratuitement":"Demander mon inscription",disabled=false;
-    if(existing){const s=String(existing.status||"").toLowerCase();if(validStatuses.includes(s)){label="Déjà inscrit";disabled=true;}else if(s==="pending"){label="Demande en attente";disabled=true;}}
-    let card;card=makeCourseCard(course,label,()=>requestEnrollment(course,card.querySelector("button")),disabled);list.appendChild(card);
+
+  const list=document.getElementById("catalogList");
+  list.replaceChildren();
+
+  const {data:courses,error}=await sb.from("courses")
+    .select("id,title,description,category,price")
+    .eq("status","published")
+    .order("title");
+
+  if(error){
+    showMessage("catalogMessage","Erreur : "+error.message,"error");
+    return;
+  }
+
+  if(!courses?.length){
+    showMessage("catalogMessage","Aucune formation publiée.");
+    return;
+  }
+
+  document.getElementById("catalogMessage").hidden=true;
+
+  courses.forEach(course=>{
+    const existing=enrollments.find(e=>e.course_id===course.id);
+    let label="Demander mon inscription";
+    let disabled=false;
+
+    if(existing){
+      const status=String(existing.status||"").toLowerCase();
+
+      if(validStatuses.includes(status)){
+        label="Déjà inscrit";
+        disabled=true;
+      }else if(status==="pending"){
+        label="Demande en attente";
+        disabled=true;
+      }
+    }
+
+    const card=makeCourseCard(
+      course,
+      label,
+      ()=>requestEnrollment(course,card.querySelector("button")),
+      disabled
+    );
+
+    list.appendChild(card);
   });
 }
+
+
 async function loadPendingPayments(){
-  const section=el("pendingPaymentsSection"),list=el("pendingPaymentsList");list.replaceChildren();
-  const {data:payments,error}=await sb.from("payments").select("id,course_id,amount,payment_method,transaction_reference,proof_url,created_at").eq("user_id",currentUser.id).eq("status","pending").order("created_at",{ascending:false});
-  if(error){showMessage("pendingPaymentsMessage","Erreur : "+error.message,"error");section.hidden=false;return;}
-  if(!payments?.length){section.hidden=true;return;}
-  const ids=[...new Set(payments.map(p=>p.course_id).filter(Boolean))];const {data:courses}=await sb.from("courses").select("id,title").in("id",ids);
-  payments.forEach(p=>{
-    const course=(courses||[]).find(c=>c.id===p.course_id);const card=document.createElement("div");card.className="card";
-    const title=document.createElement("h3");title.textContent=course?.title||"Formation";
-    const amount=document.createElement("p");amount.textContent="Montant : "+Number(p.amount).toLocaleString("fr-FR")+" FCFA";
-    const method=document.createElement("p");method.textContent="Moyen : "+p.payment_method;card.append(title,amount,method);
-    if(p.payment_method==="Espèces"){const info=document.createElement("p");info.textContent="Présentez-vous à l'agence GKIMMO pour régler votre paiement.";card.appendChild(info);}
-    else{const status=document.createElement("p");status.textContent=p.proof_url?"Justificatif transmis. Vérification en attente.":"Référence ou justificatif manquant.";
-      const button=document.createElement("button");button.className="primary";button.textContent=p.proof_url?"Renvoyer un justificatif":"Transmettre référence et justificatif";button.addEventListener("click",()=>submitPaymentProof(p.id,button));card.append(status,button);}
-    list.appendChild(card);
-  });section.hidden=false;
-}
-async function submitPaymentProof(paymentId,button){
-  const reference=prompt("Référence de la transaction (ou laissez vide si paiement non encore effectué) :");if(reference===null)return;
-  const input=document.createElement("input");input.type="file";input.accept="image/jpeg,image/png,application/pdf";
-  const file=await new Promise(resolve=>{input.onchange=()=>resolve(input.files?.[0]||null);input.click();});if(!file){alert("Aucun fichier sélectionné.");return;}
-  if(file.size>5*1024*1024){alert("Le fichier dépasse 5 Mo.");return;}const ext=(file.name.split(".").pop()||"").toLowerCase();if(!["jpg","jpeg","png","pdf"].includes(ext)){alert("Format accepté : JPG, PNG ou PDF.");return;}
-  button.disabled=true;try{const path=currentUser.id+"/"+paymentId+"_"+Date.now()+"."+ext;const {error:uploadError}=await sb.storage.from("payment-proofs").upload(path,file,{upsert:false});if(uploadError)throw uploadError;
-    const {error}=await sb.rpc("submit_payment_proof",{p_payment_id:paymentId,p_transaction_reference:reference.trim()||null,p_proof_url:path});if(error)throw error;alert("Justificatif transmis. Votre paiement attend la vérification de GKIMMO.");await loadPendingPayments();
-  }catch(e){alert("Transmission impossible : "+(e.message||e));}finally{button.dis
+
+  const section=document.getElementById("pendingPaymentsSection");
+  const list=document.getElementById("pendingPaymentsList");
+
+  list.replaceChildren();
+
+  const {data:payments,error}=await sb.from("payments")
+    .select("id,course_id,amount,payment_method,transaction_reference,proof_url,created_at")
+    .eq("user_id",currentUser.id)
+    .eq("status","pending")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    showMessage("pendingPaymentsMessage",
+      "Erreur : "+error.message,"error");
+    section.hidden=false;
+    return;
+  }
+
+  if(!payments?.length){
+    section.hidden=true;
+    return;
+  }
+
+  const courseIds=[...new Set(
+    payments.map(p=>p.course_id).filter(Boolean)
+  )];
+
+  const {data:courses}=await sb.from("courses")
+    .select("id,title")
+    .in("id",courseIds);
+
+  payments.forEach(payment=>{
+
+    const course=(courses||[]).find(
+      c=>c.id===payment.course_id
+    );
+
+    const card=document.createElement("div");
+    card.className="card";
+
+    const title=document.createElement("h3");
+    title.textContent=course?.title||"Formation";
+
+    const amount=document.createElement("p");
+    amount.textContent="Montant : "+
+      Number(payment.amount).toLocaleString("fr-FR")+" FCFA";
+
+    const method=document.createElement("p");
+    method.textContent="Moyen : "+payment.payment_method;
+
+    card.append(title,amount,method);
+
+    if(payment.payment_method==="Espèces"){
+
+      const info=document.createElement("p");
+      info.textContent="Présentez-vous à l'agence GKIMMO pour régler votre paiement.";
+      card.appendChild(info);
+
+    }else{
+
+      const status=document.createElement("p");
+      status.textContent=payment.proof_url
+        ?"Justificatif transmis. Vérification en attente."
+        :"Référence ou justificatif manquant.";
+
+      const button=document.createElement("button");
+      button.className="primary";
+
+   
