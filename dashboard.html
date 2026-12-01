@@ -295,9 +295,11 @@ async function requestEnrollment(course,button){
   // ==========================================
   // INSCRIPTION DIRECTE AUX FORMATIONS GRATUITES
   // ==========================================
+
   if(isFree){
 
     if(existing){
+
       const status=String(existing.status||"").toLowerCase();
 
       if(validStatuses.includes(status)){
@@ -320,7 +322,10 @@ async function requestEnrollment(course,button){
 
       if(error)throw error;
 
-      alert("Inscription gratuite réussie ! Vous pouvez maintenant accéder à la formation.");
+      alert(
+        "Inscription gratuite réussie ! "+
+        "Vous pouvez maintenant accéder à la formation."
+      );
 
       await loadMyCourses();
       await loadCatalog();
@@ -328,12 +333,15 @@ async function requestEnrollment(course,button){
 
     }catch(error){
 
-      alert("Erreur lors de l'inscription gratuite : "+error.message);
+      alert(
+        "Erreur lors de l'inscription gratuite : "+
+        error.message
+      );
 
     }finally{
 
       button.disabled=false;
-      button.textContent="Accéder gratuitement";
+      button.textContent="S'inscrire gratuitement";
 
     }
 
@@ -387,6 +395,8 @@ async function requestEnrollment(course,button){
 
   try{
 
+    // Création de la demande de paiement
+
     const {data:paymentId,error:paymentError}=await sb.rpc(
       "create_payment_request",
       {
@@ -398,12 +408,16 @@ async function requestEnrollment(course,button){
 
     if(paymentError)throw paymentError;
 
+    // Lecture du paiement créé
+
     const {data:payment,error:readError}=await sb.from("payments")
       .select("id,amount,registration_fee_amount,course_amount")
       .eq("id",paymentId)
       .single();
 
     if(readError)throw readError;
+
+    // Création de l'inscription en attente
 
     const {error:enrollmentError}=await sb.from("enrollments").insert({
       user_id:currentUser.id,
@@ -415,8 +429,10 @@ async function requestEnrollment(course,button){
 
     let instructions=
       "FORMATION : "+course.title+
-      "\nFrais d'inscription : "+payment.registration_fee_amount+" FCFA"+
-      "\nFormation : "+payment.course_amount+" FCFA"+
+      "\nFrais d'inscription : "+
+      payment.registration_fee_amount+" FCFA"+
+      "\nFormation : "+
+      payment.course_amount+" FCFA"+
       "\nTOTAL : "+payment.amount+" FCFA\n\n";
 
     if(method==="Espèces"){
@@ -426,114 +442,19 @@ async function requestEnrollment(course,button){
         "Hamdallaye - Bamako, rue 93, porte 119.\n"+
         "Votre reçu sera délivré après confirmation du règlement.";
 
-      alert(instructions);
-
     }else{
 
       instructions+=
         "Moyen : "+method+
         "\nNuméro : +223 76 13 92 98"+
-        "\n\nEffectuez le paiement, puis préparez votre référence et votre justificatif.";
-
-      alert(instructions);
-
-      const reference=prompt("Saisissez la référence de votre transaction :");
-
-      if(!reference || !reference.trim()){
-
-       async function loadCatalog(){
-
-  const list=document.getElementById("catalogList");
-  list.replaceChildren();
-
-  const {data:courses,error}=await sb.from("courses")
-    .select("id,title,description,category,price")
-    .eq("status","published")
-    .order("title");
-
-  if(error){
-    showMessage("catalogMessage","Erreur : "+error.message,"error");
-    return;
-  }
-
-  if(!courses?.length){
-    showMessage("catalogMessage","Aucune formation publiée.");
-    return;
-  }
-
-  document.getElementById("catalogMessage").hidden=true;
-
-  courses.forEach(course=>{
-
-    const price=Number(course.price||0);
-    const isFree=price===0;
-
-    const existing=enrollments.find(e=>e.course_id===course.id);
-    const status=String(existing?.status||"").toLowerCase();
-
-    let label="Demander mon inscription";
-    let disabled=false;
-    let callback;
-
-    // Formation déjà accessible
-    if(existing && [
-      "active",
-      "approved",
-      "paid",
-      "enrolled",
-      "completed"
-    ].includes(status)){
-
-      label="Accéder à la formation";
-      callback=()=>openCourse(course);
+        "\n\nEffectuez le paiement, puis transmettez "+
+        "la référence et le justificatif dans votre espace apprenant.";
 
     }
 
-    // Inscription en attente pour une formation payante
-    else if(existing && status==="pending" && !isFree){
+    alert(instructions);
 
-      label="Paiement en attente";
-      disabled=true;
-      callback=()=>{};
-
-    }
-
-    // Formation gratuite
-    else if(isFree){
-
-      label="S'inscrire gratuitement";
-      callback=()=>requestEnrollment(
-        course,
-        card.querySelector("button")
-      );
-
-    }
-
-    // Formation payante
-    else{
-
-      label="Demander mon inscription";
-      callback=()=>requestEnrollment(
-        course,
-        card.querySelector("button")
-      );
-
-    }
-
-    const card=makeCourseCard(
-      course,
-      label,
-      callback||(()=>{}),
-      disabled
-    );
-
-    list.appendChild(card);
-
-  });
-}
-        }
-      }
-    }
+    // Actualisation du tableau de bord
 
     await loadMyCourses();
     await loadCatalog();
