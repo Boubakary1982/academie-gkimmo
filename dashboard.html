@@ -494,30 +494,71 @@ async function loadCatalog(){
   document.getElementById("catalogMessage").hidden=true;
 
   courses.forEach(course=>{
+
+    const price=Number(course.price||0);
+    const isFree=price===0;
+
     const existing=enrollments.find(e=>e.course_id===course.id);
+    const status=String(existing?.status||"").toLowerCase();
+
     let label="Demander mon inscription";
     let disabled=false;
+    let callback;
 
-    if(existing){
-      const status=String(existing.status||"").toLowerCase();
+    // Formation déjà accessible
+    if(existing && [
+      "active",
+      "approved",
+      "paid",
+      "enrolled",
+      "completed"
+    ].includes(status)){
 
-      if(validStatuses.includes(status)){
-        label="Déjà inscrit";
-        disabled=true;
-      }else if(status==="pending"){
-        label="Demande en attente";
-        disabled=true;
-      }
+      label="Accéder à la formation";
+      callback=()=>openCourse(course);
+
+    }
+
+    // Paiement en attente pour une formation payante
+    else if(existing && status==="pending" && !isFree){
+
+      label="Paiement en attente";
+      disabled=true;
+      callback=()=>{};
+
+    }
+
+    // Formation gratuite
+    else if(isFree){
+
+      label="S'inscrire gratuitement";
+      callback=()=>requestEnrollment(
+        course,
+        card.querySelector("button")
+      );
+
+    }
+
+    // Formation payante
+    else{
+
+      label="Demander mon inscription";
+      callback=()=>requestEnrollment(
+        course,
+        card.querySelector("button")
+      );
+
     }
 
     const card=makeCourseCard(
       course,
       label,
-      ()=>requestEnrollment(course,card.querySelector("button")),
+      callback||(()=>{}),
       disabled
     );
 
     list.appendChild(card);
+
   });
 }
 
