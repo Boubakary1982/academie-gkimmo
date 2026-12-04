@@ -8,8 +8,27 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f3ee;color:#302820;font-family:Arial,sans-serif;line-height:1.5}
-header{background:#38231f;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-main{max-width:900px;margin:24px auto;padding:0 14px}
+header{background:#38231f;color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} 
+  .eval-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.eval-brand img {
+  width: 65px;
+  height: 50px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+
+.eval-brand strong {
+  display: block;
+  color: #d6ad60;
+  font-size: 16px;
+}
+main{max-width:900px;margin:24px auto;padding:0 14px} 
 .panel{background:white;border:1px solid #e9e2d8;border-radius:10px;padding:18px;margin-bottom:16px}
 h1,h2,h3{color:#432c23}
 label{display:block;font-weight:bold;font-size:14px;margin-top:10px}
@@ -34,8 +53,16 @@ small{color:#766d65}
 <body>
 
 <header>
-<strong>API-GKIMMO | Gestion des évaluations</strong>
-<button id="logout" class="gold">Déconnexion</button>
+  <div class="eval-brand">
+    <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+         alt="Logo officiel GKIMMO">
+    <div>
+      <strong>API-GKIMMO</strong>
+      <span>Gestion des évaluations</span>
+    </div>
+  </div>
+
+  <button id="logout" class="gold">Déconnexion</button>
 </header>
 
 <main>
