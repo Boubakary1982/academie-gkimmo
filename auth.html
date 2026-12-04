@@ -26,12 +26,23 @@
       box-shadow: 0 10px 35px rgba(0,0,0,.2);
     }
     .logo {
-      text-align: center;
-      color: #17634b;
-      font-size: 25px;
-      font-weight: bold;
-      margin-bottom: 8px;
-    }
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.logo img {
+  width: 150px;
+  height: 110px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 8px;
+}
+
+.logo strong {
+  display: block;
+  color: #17634b;
+  font-size: 22px;
+}
     h1 {
       text-align: center;
       font-size: 22px;
@@ -112,7 +123,11 @@
 <body>
 
 <div class="container">
-  <div class="logo">GKIMMO</div>
+  <div class="logo">
+  <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+       alt="Logo officiel GKIMMO">
+  <strong>API-GKIMMO</strong>
+</div>
   <h1 id="pageTitle">Bienvenue à l'Académie</h1>
   <p class="subtitle">Académie Professionnelle de l'Immobilier</p>
 
