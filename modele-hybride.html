@@ -12,7 +12,20 @@
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--cream);line-height:1.65}
 header{background:var(--brown);color:white;padding:15px 18px}
 header .inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.brand strong{display:block;color:var(--gold);font-size:18px}.brand small{font-size:10px;letter-spacing:1px;text-transform:uppercase}
+.brand strong{display:block;color:var(--gold);font-size:18px}.brand small{font-size:10px;letter-spacing:1px;text-transform:uppercase} 
+  .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand img {
+  width: 70px;
+  height: 55px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
 nav{display:flex;gap:12px;flex-wrap:wrap}nav a{color:white;text-decoration:none;font-size:13px}
 .hero{background:linear-gradient(135deg,var(--brown),var(--brown2));color:white;text-align:center;padding:55px 18px}
 .hero small{color:var(--gold);letter-spacing:2px;font-weight:800}
@@ -34,10 +47,23 @@ footer{background:#241610;color:#d8c7a8;text-align:center;padding:22px;font-size
 </style>
 </head>
 <body>
-<header><div class="inner">
-  <div class="brand"><strong>API-GKIMMO</strong><small>Académie Professionnelle de l'Immobilier</small></div>
-  <nav aria-label="Navigation"><a href="index.html">Accueil</a><a href="index.html#formations">Formations</a><a href="auth.html">Connexion</a></nav>
-</div></header>
+<header>
+  <div class="inner">
+    <div class="brand">
+      <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+           alt="Logo officiel GKIMMO">
+      <div>
+        <strong>API-GKIMMO</strong>
+        <small>Académie Professionnelle de l'Immobilier</small>
+      </div>
+    </div>
+    <nav aria-label="Navigation">
+      <a href="index.html">Accueil</a>
+      <a href="index.html#formations">Formations</a>
+      <a href="auth.html">Connexion</a>
+    </nav>
+  </div>
+</header>
 <main>
 <div class="hero">
   <small>APPRENDRE · PRATIQUER · PROGRESSER</small>
