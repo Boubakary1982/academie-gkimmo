@@ -8,6 +8,33 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f3ee;color:#302820}
 header{background:#38231f;color:white;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-brand img {
+  width: 75px;
+  height: 60px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+
+.admin-brand strong,
+.admin-brand span {
+  display: block;
+}
+
+.admin-brand strong {
+  color: #d6ad60;
+  font-size: 18px;
+}
+
+.admin-brand span {
+  font-size: 12px;
+}
 button{border:0;border-radius:6px;padding:10px 14px;cursor:pointer;font-weight:bold;background:#38231f;color:white}
 button:disabled{opacity:.5}
 .gold{background:#d6ad60;color:#302820}
@@ -43,8 +70,15 @@ footer{text-align:center;padding:25px;color:#766d65}
 <body>
 
 <header>
-<strong>API-GKIMMO | Administration</strong>
-<button id="logoutBtn" class="gold">Déconnexion</button>
+  <div class="admin-brand">
+    <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+         alt="Logo officiel GKIMMO">
+    <div>
+      <strong>API-GKIMMO</strong>
+      <span>Administration</span>
+    </div>
+  </div>
+  <button id="logoutBtn" class="gold">Déconnexion</button>
 </header>
 
 <main>
