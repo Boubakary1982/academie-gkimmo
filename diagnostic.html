@@ -101,16 +101,7 @@ async function run(){
 
   // 2. Serveur
   c=section("2. Serveur Supabase");
-  let r=await timed(URL_SB+"/auth/v1/health",{headers:{apikey:KEY}});<header>
-  <div class="diagnostic-brand">
-    <img src="file_000000009bdc81f498b60e9244f9a18a.png"
-         alt="Logo officiel GKIMMO">
-    <div>
-      <strong>API-GKIMMO</strong>
-      <span>Diagnostic du site</span>
-    </div>
-  </div>
-</header>
+  let r=await timed(URL_SB+"/auth/v1/health",{headers:{apikey:KEY}});
   r=await timed(URL_SB+"/rest/v1/courses?select=id,title&status=eq.published",{headers:{apikey:KEY}});
   let n="?";try{n=JSON.parse(r.text).length;}catch(e){}
   row(c,r.ok?"✅":"❌","Formations publiques lisibles",r.ok?(n+" formation(s) · "+r.ms+" ms"):("Échec : "+(r.err||("code "+r.status+" "+r.text.slice(0,100)))));
