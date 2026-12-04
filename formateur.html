@@ -7,7 +7,31 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f4efe6;color:#2b211c}
-header{background:#3a2219;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header{background:#3a2219;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px} 
+  .formateur-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.formateur-brand img {
+  width: 70px;
+  height: 55px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+
+.formateur-brand strong {
+  display: block;
+  color: #d8a85b;
+  font-size: 16px;
+}
+
+.formateur-brand span {
+  display: block;
+  font-size: 11px;
+}
 header strong{font-size:14px}
 main{max-width:980px;margin:0 auto;padding:14px}
 .card{background:#fff;border:1px solid #eee5d9;border-radius:10px;padding:16px;margin:12px 0}
@@ -35,8 +59,15 @@ a.join{display:inline-block;background:#66834b;color:#fff;text-decoration:none;p
 </head>
 <body>
 <header>
-<strong>API-GKIMMO | Espace formateur</strong>
-<button class="out" id="logoutBtn" type="button">Déconnexion</button>
+  <div class="formateur-brand">
+    <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+         alt="Logo officiel GKIMMO">
+    <div>
+      <strong>API-GKIMMO</strong>
+      <span>Espace formateur</span>
+    </div>
+  </div>
+  <button class="out" id="logoutBtn" type="button">Déconnexion</button>
 </header>
 
 <main>
