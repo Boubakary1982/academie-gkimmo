@@ -6,14 +6,48 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#faf8f2;color:#29251f;line-height:1.6}
 header{background:#38231f;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-header a{color:white;text-decoration:none;border:1px solid #bda17d;padding:8px 12px;border-radius:5px}
+header a{color:white;text-decoration:none;border:1px solid #bda17d;padding:8px 12px;border-radius:5px} 
+  .candidature-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.candidature-brand img {
+  width: 70px;
+  height: 55px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+
+.candidature-brand strong {
+  display: block;
+  color: #d6ad60;
+  font-size: 16px;
+}
+
+.candidature-brand span {
+  display: block;
+  font-size: 11px;
+}
 main{max-width:820px;margin:28px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#38231f,#684632);color:white;padding:26px;border-radius:12px;margin-bottom:20px}
 form,.info{background:white;border:1px solid #eee5d9;border-radius:10px;padding:22px;margin:16px 0}
 label{display:block;font-weight:bold;margin:14px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #d8cec0;border-radius:7px;font:inherit}textarea{min-height:90px}
 button{background:#684632;color:white;border:0;padding:13px 18px;border-radius:7px;font-weight:bold;margin-top:18px}button:disabled{opacity:.6}
 .notice{display:none;padding:12px;border-radius:7px;background:#f3ead8;margin:12px 0}.success{background:#e5f5e9;color:#17613a}.error{background:#fce8e6;color:#8b2118}small{color:#766d65}
 </style></head><body>
-<header><strong>API-GKIMMO · ESPACE FORMATEURS</strong><a href="index.html">Accueil</a></header>
+<header>
+  <div class="candidature-brand">
+    <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+         alt="Logo officiel GKIMMO">
+    <div>
+      <strong>API-GKIMMO</strong>
+      <span>Espace candidatures formateurs</span>
+    </div>
+  </div>
+  <a href="index.html">Accueil</a>
+</header>
 <main>
 <section class="hero"><h1>Devenir formateur à l'Académie GKIMMO</h1><p>Professionnels de l'immobilier, partagez votre expertise et contribuez à former la prochaine génération.</p></section>
 <div class="info"><strong>Processus :</strong> soumettez votre candidature. GKIMMO l'examine. Après approbation, votre profil formateur pourra être créé et vous pourrez recevoir des affectations. Une candidature ne vaut pas approbation.</div>
