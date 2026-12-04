@@ -7,7 +7,31 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#faf8f2;color:#29251f;line-height:1.6}
-header{background:#38231f;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{background:#38231f;color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px} 
+ .learner-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.learner-brand img {
+  width: 65px;
+  height: 50px;
+  object-fit: contain;
+  background: white;
+  border-radius: 6px;
+}
+
+.learner-brand strong {
+  display: block;
+  color: #d6ad60;
+  font-size: 16px;
+}
+
+.learner-brand small {
+  display: block;
+  color: white;
+} 
 .logo{font-weight:bold;color:#e8c77c}.logo small{display:block;color:white;font-size:10px}
 .actions{display:flex;gap:10px}
 .actions a,.actions button{color:white;background:transparent;border:1px solid #bda17d;border-radius:5px;padding:9px 12px;text-decoration:none;cursor:pointer}
@@ -55,11 +79,16 @@ button:disabled{opacity:.6;cursor:wait}
 </head>
 <body>
 <header>
-<div class="logo">API-GKIMMO<small>ESPACE APPRENANT</small></div>
-<div class="actions">
-<a href="index.html">Accueil</a>
-<button id="logoutBtn">Déconnexion</button>
-</div>
+  <div class="learner-brand">
+    <img src="file_000000009bdc81f498b60e9244f9a18a.png"
+         alt="Logo officiel GKIMMO">
+    <div>
+      <strong>API-GKIMMO</strong>
+      <small>ESPACE APPRENANT</small>
+    </div>
+  </div>
+
+  <!-- Conserver ici les autres éléments du header s'il y en a -->
 </header>
 
 <main>
