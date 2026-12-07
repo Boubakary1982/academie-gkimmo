@@ -223,7 +223,37 @@ $("course").innerHTML=
 '<option value="'+c.id+'">'+esc(c.title)+'</option>'
 ).join("");
 }
+async function loadModulesForEvaluation(courseId){
+  const select=$("module");
 
+  select.innerHTML='<option value="">Chargement des modules...</option>';
+
+  if(!courseId){
+    select.innerHTML='<option value="">Choisir d’abord une formation...</option>';
+    return;
+  }
+
+  const {data,error}=await db.from("course_modules")
+    .select("id,title,position")
+    .eq("course_id",courseId)
+    .order("position");
+
+  if(error){
+    select.innerHTML='<option value="">Erreur de chargement</option>';
+    note("Chargement des modules impossible : "+error.message,"error");
+    return;
+  }
+
+  select.innerHTML=
+    '<option value="">Choisir un module...</option>'+
+    (data||[]).map(m=>
+      '<option value="'+m.id+'">'+esc(m.title)+'</option>'
+    ).join("");
+}
+
+$("course").addEventListener("change",()=>{
+  loadModulesForEvaluation($("course").value);
+});
 async function loadEvaluations(){
 
 const {data,error}=await db.from("evaluations")
