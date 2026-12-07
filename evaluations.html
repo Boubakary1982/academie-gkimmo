@@ -485,6 +485,7 @@ return;
 const {data,error}=await db.from("evaluations")
 .insert({
 course_id,
+  module_id,
 title,
 description:$("evalDescription").value.trim(),
 passing_score,
