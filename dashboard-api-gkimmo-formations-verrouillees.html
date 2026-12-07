@@ -807,38 +807,155 @@ async function loadModules(courseId){
   updateProgress();
 }
 
+
 async function loadLessons(module,container){
-  let query=sb.from("lessons").select("*").eq("module_id",module.id).order("order_index");
-  let {data,error}=await query;
-  if(error){({data,error}=await sb.from("lessons").select("*").eq("module_id",module.id));}
-  if(error){const note=document.createElement("p");note.textContent="Leçons indisponibles : "+error.message;container.appendChild(note);return;}
-  (data||[]).forEach(lesson=>{
+  let {data,error}=await sb.from("lessons")
+    .select("*")
+    .eq("module_id",module.id)
+    .order("position");
+
+  if(error){
+    ({data,error}=await sb.from("lessons")
+      .select("*").eq("module_id",module.id));
+  }
+
+  if(error){
+    const note=document.createElement("p");
+    note.textContent="Leçons indisponibles : "+error.message;
+    container.appendChild(note);
+    return;
+  }
+
+  const lessons=data||[];
+  const ids=lessons.map(l=>l.id);
+  let completedIds=new Set();
+
+  if(ids.length){
+    const saved=await sb.from("lesson_progress")
+      .select("lesson_id,completed")
+      .eq("user_id",currentUser.id)
+      .in("lesson_id",ids);
+
+    if(saved.error){
+      alert("Erreur de chargement de la progression : "+saved.error.message);
+    }else{
+      completedIds=new Set(
+        (saved.data||[])
+          .filter(p=>p.completed)
+          .map(p=>p.lesson_id)
+      );
+    }
+  }
+
+  lessons.forEach(lesson=>{
     currentTotal++;
-    const row=document.createElement("div");row.className="lesson-row";
-    const check=document.createElement("input");check.type="checkbox";check.setAttribute("aria-label","Leçon terminée");
-    const open=document.createElement("button");open.className="lesson-open";open.type="button";open.textContent=lesson.title||lesson.name||"Leçon";
-    const status=document.createElement("span");status.className="pill";status.textContent="À étudier";
+    const done=completedIds.has(lesson.id);
+    if(done)currentCompleted++;
+
+    const row=document.createElement("div");
+    row.className="lesson-row";
+
+    const check=document.createElement("input");
+    check.type="checkbox";
+    check.checked=done;
+    check.setAttribute("aria-label","Leçon terminée");
+
+    const open=document.createElement("button");
+    open.className="lesson-open";
+    open.type="button";
+    open.textContent=lesson.title||lesson.name||"Leçon";
+
+    const status=document.createElement("span");
+    status.className="pill";
+    status.textContent=done?"Terminée":"À étudier";
+
     const duration=document.createElement("span");
     duration.className="pill";
     duration.textContent=lesson.duration_minutes!=null
-      ? "Durée : "+formatDurationMinutes(lesson.duration_minutes)
-      : "Durée non renseignée";
+      ?"Durée : "+formatDurationMinutes(lesson.duration_minutes)
+      :"Durée non renseignée";
+
     const download=document.createElement("button");
     download.type="button";
     download.className="primary";
     download.textContent="⬇ Télécharger";
     download.style.marginTop="0";
+
     download.addEventListener("click",()=>{
-      currentCourse = currentCourse || {};
-      currentLesson = lesson;
-      currentLesson._moduleTitle = module.title || module.name || "Module";
+      currentLesson=lesson;
+      currentLesson._moduleTitle=module.title||module.name||"Module";
       downloadCurrentLesson();
     });
-    check.addEventListener("change",()=>{status.textContent=check.checked?"Terminée":"À étudier";currentCompleted=container.parentElement.parentElement.querySelectorAll('input[type="checkbox"]:checked').length;updateProgress();});
+
+    check.addEventListener("change",async()=>{
+      const value=check.checked;
+      check.disabled=true;
+      status.textContent="Enregistrement...";
+
+      const ok=await saveLessonProgress(lesson.id,value);
+      check.disabled=false;
+
+      if(!ok){
+        check.checked=!value;
+        status.textContent=check.checked?"Terminée":"À étudier";
+        return;
+      }
+
+      status.textContent=value?"Terminée":"À étudier";
+      currentCompleted=document.querySelectorAll(
+        '#modulesList input[type="checkbox"]:checked'
+      ).length;
+      updateProgress();
+    });
+
     open.addEventListener("click",()=>openLesson(lesson,module));
-    row.append(check,open,duration,status,download);container.appendChild(row);
+    row.append(check,open,duration,status,download);
+    container.appendChild(row);
   });
 }
+
+async function saveLessonProgress(lessonId,completed){
+  const payload={
+    completed,
+    completed_at:completed?new Date().toISOString():null
+  };
+
+  const existing=await sb.from("lesson_progress")
+    .select("id")
+    .eq("user_id",currentUser.id)
+    .eq("lesson_id",lessonId)
+    .limit(1)
+    .maybeSingle();
+
+  if(existing.error){
+    alert(existing.error.message);
+    return false;
+  }
+
+  let result;
+
+  if(existing.data){
+    result=await sb.from("lesson_progress")
+      .update(payload)
+      .eq("id",existing.data.id)
+      .eq("user_id",currentUser.id);
+  }else{
+    result=await sb.from("lesson_progress")
+      .insert({
+        ...payload,
+        user_id:currentUser.id,
+        lesson_id:lessonId
+      });
+  }
+
+  if(result.error){
+    alert("Erreur d'enregistrement : "+result.error.message);
+    return false;
+  }
+
+  return true;
+}
+
 function updateProgress(){
   const pct=currentTotal?Math.round(currentCompleted/currentTotal*100):0;
   document.getElementById("progressLabel").textContent="Progression : "+pct+"%";
