@@ -226,29 +226,38 @@ $("course").innerHTML=
 async function loadModulesForEvaluation(courseId){
   const select=$("module");
 
-  select.innerHTML='<option value="">Chargement des modules...</option>';
+  select.innerHTML='<option value="">Chargement...</option>';
 
   if(!courseId){
     select.innerHTML='<option value="">Choisir d’abord une formation...</option>';
     return;
   }
 
-  const {data,error}=await db.from("course_modules")
+  const {data,error}=await db
+    .from("course_modules")
     .select("id,title,position")
     .eq("course_id",courseId)
     .order("position");
 
   if(error){
     select.innerHTML='<option value="">Erreur de chargement</option>';
-    note("Chargement des modules impossible : "+error.message,"error");
+    note("Erreur modules : "+error.message,"error");
+    return;
+  }
+
+  if(!data || data.length===0){
+    select.innerHTML='<option value="">Aucun module trouvé</option>';
+    note("Aucun module trouvé pour cette formation. ID : "+courseId,"error");
     return;
   }
 
   select.innerHTML=
     '<option value="">Choisir un module...</option>'+
-    (data||[]).map(m=>
+    data.map(m=>
       '<option value="'+m.id+'">'+esc(m.title)+'</option>'
     ).join("");
+
+  note(data.length+" module(s) chargé(s) avec succès.","success");
 }
 
 $("course").addEventListener("change",()=>{
