@@ -1122,12 +1122,104 @@ function tutorSpeak(text){
   utterance.onend=utterance.onerror=()=>document.getElementById("tutorAvatar").classList.remove("speaking");
   speechSynthesis.speak(utterance);
 }
-function tutorExplain(){
-  const lesson=currentLesson;
-  if(!lesson){showMessage("malikStatus","Ouvrez d'abord une leçon.");return;}
-  const text=(lesson.content||lesson.lesson_content||lesson.description||"Cette leçon ne contient pas encore de texte.").slice(0,4000);
-  const answer="Voici l'explication de la leçon :\n\n"+text+"\n\nRetenez les idées principales, puis essayez de les appliquer à un cas concret dans l'immobilier.";
-  document.getElementById("malikMessages").textContent=answer;tutorSpeak(answer);
+
+async function tutorExplain(){
+  const lesson = currentLesson;
+
+  if(!lesson){
+    showMessage("malikStatus","Ouvrez d'abord une leçon.");
+    return;
+  }
+
+  const status = document.getElementById("malikStatus");
+  const messages = document.getElementById("malikMessages");
+  const button = document.getElementById("tutorExplain");
+
+  // Récupérer et nettoyer le contenu HTML de la leçon
+  const rawContent =
+    lesson.content ||
+    lesson.lesson_content ||
+    lesson.description ||
+    "";
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(rawContent, "text/html");
+
+  doc.querySelectorAll("script,style,iframe").forEach(el => el.remove());
+
+  const lessonText = (doc.body.textContent || rawContent)
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 12000);
+
+  if(!lessonText){
+    status.textContent = "Le contenu de cette leçon est vide.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "Malik analyse la leçon...";
+
+  try{
+    const {data,error} = await sb.functions.invoke(
+      "malik-ai-tutor",
+      {
+        body:{
+          question:
+            "Tu es le professeur Malik de l'Académie GKIMMO. " +
+            "Explique cette leçon de manière pédagogique et approfondie. " +
+            "Présente les notions importantes, donne des exemples concrets " +
+            "du marché immobilier malien, puis termine par un résumé. " +
+            "Ne reproduis jamais les balises HTML ni le code source. " +
+            "Réponds en français clair et naturel.",
+          lessonTitle: lesson.title || lesson.name || "Leçon",
+          lessonContent: lessonText,
+          courseTitle: currentCourse?.title || "Formation",
+          history: malikHistory
+        }
+      }
+    );
+
+    if(error) throw error;
+
+    let answer = data?.answer || "";
+
+    if(!answer){
+      throw new Error("Malik n'a pas retourné d'explication.");
+    }
+
+    // Nettoyer une éventuelle réponse HTML ou Markdown
+    const answerDoc = parser.parseFromString(answer, "text/html");
+
+    answerDoc.querySelectorAll("script,style,iframe").forEach(el => el.remove());
+
+    answer = (answerDoc.body.textContent || answer)
+      .replace(/\*\*/g, "")
+      .replace(/[`#]/g, "")
+      .replace(/\s{3,}/g, "\n\n")
+      .trim();
+
+    messages.textContent = answer;
+
+    malikHistory.push({
+      question: "Explique-moi cette leçon",
+      answer
+    });
+
+    status.textContent = "Explication de Malik terminée.";
+
+    tutorSpeak(answer);
+
+  }catch(error){
+    status.textContent =
+      "Erreur Malik AI : " + (error.message || String(error));
+
+    messages.textContent =
+      "Impossible de produire l'explication. Vérifiez la connexion au professeur IA et réessayez.";
+
+  }finally{
+    button.disabled = false;
+  }
 }
 function tutorAnswer(question){
   const q=question.trim();if(!q)return;
