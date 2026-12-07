@@ -466,11 +466,12 @@ behavior:"smooth"
 $("createEval").addEventListener("click",async()=>{
 
 const course_id=$("course").value;
+const module_id=$("module").value;
 const title=$("evalTitle").value.trim();
 
-if(!course_id||!title){
-note("Choisissez une formation et saisissez un titre.","error");
-return;
+if(!course_id||!module_id||!title){
+  note("Choisissez une formation, un module et un titre.","error");
+  return;
 }
 
 const passing_score=Number($("passing").value);
