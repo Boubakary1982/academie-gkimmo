@@ -1213,188 +1213,386 @@ function openLesson(lesson,module){
 function returnToModules(){setVisibleSections({detail:true});}
 function escapeHtml(text){return String(text||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
+
 async function loadCourseExtras(courseId){
-  // Les espaces supplémentaires sont optionnels : leurs tables peuvent ne pas être installées.
-  const live=document.getElementById("liveList");live.textContent="Les séances en direct seront affichées ici lorsqu'elles seront configurées.";
+  const live=document.getElementById("liveList");
+  live.textContent="Les séances en direct seront affichées ici lorsqu'elles seront configurées.";
+
   document.getElementById("hqList").replaceChildren();
-  document.getElementById("evaluationListMessage").textContent="Les évaluations seront affichées ici lorsqu'elles seront configurées.";
-  document.getElementById("evaluationList").replaceChildren();
-}
 
-async function sendHumanQuestion(){
-  const text=document.getElementById("hqText").value.trim();
-  if(!text){showMessage("hqStatus","Veuillez écrire votre question.");return;}
-  // En l'absence de schéma de table confirmé, ne pas envoyer vers une table inventée.
-  showMessage("hqStatus","Votre question est prête. L'envoi automatique sera activé dès que la table de questions formateurs sera configurée.");
-}
+  const list=document.getElementById("evaluationList");
+  const message=document.getElementById("evaluationListMessage");
+  const workspace=document.getElementById("evaluationWorkspace");
 
-function renderTutorAvatar(){
-  document.getElementById("tutorAvatar").innerHTML='<svg viewBox="0 0 120 120" role="img" aria-label="Avatar professeur Malik"><circle cx="60" cy="60" r="58" fill="#ead9bc"/><path d="M25 105 Q30 75 60 75 Q90 75 95 105" fill="#684632"/><ellipse cx="60" cy="51" rx="29" ry="34" fill="#8c5b3b"/><path d="M30 45 Q30 10 60 18 Q91 14 90 45 Q77 30 60 32 Q43 32 30 45" fill="#29251f"/><ellipse class="eye" cx="48" cy="51" rx="4" ry="5" fill="#211b17"/><ellipse class="eye" cx="72" cy="51" rx="4" ry="5" fill="#211b17"/><path class="mouth" d="M48 66 Q60 72 72 66" fill="none" stroke="#321e17" stroke-width="3" stroke-linecap="round"/></svg>';
-}
-function tutorSpeak(text){
-  if(!("speechSynthesis" in window)){showMessage("malikStatus","La synthèse vocale n'est pas disponible sur ce navigateur.");return;}
-  speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);utterance.lang="fr-FR";
-  utterance.onstart=()=>document.getElementById("tutorAvatar").classList.add("speaking");
-  utterance.onend=utterance.onerror=()=>document.getElementById("tutorAvatar").classList.remove("speaking");
-  speechSynthesis.speak(utterance);
-}
+  list.replaceChildren();
+  workspace.replaceChildren();
+  workspace.hidden=true;
 
-async function tutorExplain(){
-  const lesson = currentLesson;
+  if(window.apiExamCountdown){
+    clearInterval(window.apiExamCountdown);
+    window.apiExamCountdown=null;
+  }
 
-  if(!lesson){
-    showMessage("malikStatus","Ouvrez d'abord une leçon.");
+  window.apiGkimmoActiveExam=null;
+
+  showMessage("evaluationListMessage","Recherche des examens disponibles...");
+
+  const {data: evaluations,error}=await sb
+    .from("evaluations")
+    .select("id,module_id,title,description,passing_score,duration_minutes")
+    .eq("course_id",courseId)
+    .eq("status","published")
+    .order("created_at");
+
+  if(error){
+    showMessage(
+      "evaluationListMessage",
+      "Erreur de chargement des examens : "+error.message,
+      "error"
+    );
     return;
   }
 
-  const status = document.getElementById("malikStatus");
-  const messages = document.getElementById("malikMessages");
-  const button = document.getElementById("tutorExplain");
-
-  // Récupérer et nettoyer le contenu HTML de la leçon
-  const rawContent =
-    lesson.content ||
-    lesson.lesson_content ||
-    lesson.description ||
-    "";
-
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(rawContent, "text/html");
-
-  doc.querySelectorAll("script,style,iframe").forEach(el => el.remove());
-
-  const lessonText = (doc.body.textContent || rawContent)
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 12000);
-
-  if(!lessonText){
-    status.textContent = "Le contenu de cette leçon est vide.";
+  if(!evaluations || !evaluations.length){
+    showMessage(
+      "evaluationListMessage",
+      "Aucun examen publié pour cette formation. Les examens seront accessibles après publication par l'administration."
+    );
     return;
   }
 
-  button.disabled = true;
-  status.textContent = "Malik analyse la leçon...";
+  const moduleIds=[...new Set(evaluations.map(e=>e.module_id).filter(Boolean))];
+
+  const {data:modules,error:moduleError}=await sb
+    .from("course_modules")
+    .select("id,title,position")
+    .in("id",moduleIds);
+
+  if(moduleError){
+    showMessage(
+      "evaluationListMessage",
+      "Impossible de charger les modules : "+moduleError.message,
+      "error"
+    );
+    return;
+  }
+
+  const moduleNames=new Map(
+    (modules||[]).map(m=>[m.id,m.title])
+  );
+
+  message.hidden=true;
+
+  evaluations.forEach(evaluation=>{
+    const card=document.createElement("article");
+    card.className="course";
+
+    const title=document.createElement("h3");
+    title.textContent=evaluation.title;
+
+    const module=document.createElement("p");
+    module.textContent="Module : "+
+      (moduleNames.get(evaluation.module_id)||"Module");
+
+    const details=document.createElement("p");
+    details.textContent=
+      "Réussite : "+evaluation.passing_score+
+      "% | Durée : "+evaluation.duration_minutes+" minutes";
+
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="primary";
+    button.textContent="Commencer l'examen";
+
+    button.addEventListener("click",()=>{
+      beginApiEvaluation(evaluation,button);
+    });
+
+    card.append(title,module,details,button);
+    list.appendChild(card);
+  });
+}
+
+async function beginApiEvaluation(evaluation,button){
+  const workspace=document.getElementById("evaluationWorkspace");
+  const list=document.getElementById("evaluationList");
+
+  button.disabled=true;
+  button.textContent="Préparation de l'examen...";
 
   try{
-    const {data,error} = await sb.functions.invoke(
-      "malik-ai-tutor",
+    const {data:startData,error:startError}=await sb.rpc(
+      "start_evaluation",
+      {p_evaluation_id:evaluation.id}
+    );
+
+    if(startError)throw startError;
+
+    const attempt=Array.isArray(startData)
+      ?startData[0]
+      :startData;
+
+    if(!attempt || !attempt.attempt_id){
+      throw new Error("La tentative n'a pas pu être créée.");
+    }
+
+    const {data:rows,error:questionError}=await sb.rpc(
+      "get_evaluation_questions",
+      {p_attempt_id:attempt.attempt_id}
+    );
+
+    if(questionError)throw questionError;
+
+    const grouped=new Map();
+
+    (rows||[]).forEach(row=>{
+      if(!grouped.has(row.question_id)){
+        grouped.set(row.question_id,{
+          id:row.question_id,
+          text:row.question_text,
+          points:row.points,
+          position:row.question_position,
+          answers:[]
+        });
+      }
+
+      if(row.answer_id){
+        grouped.get(row.question_id).answers.push({
+          id:row.answer_id,
+          text:row.answer_text,
+          position:row.answer_position
+        });
+      }
+    });
+
+    const questions=[...grouped.values()]
+      .sort((a,b)=>a.position-b.position);
+
+    if(!questions.length){
+      throw new Error("Aucune question disponible.");
+    }
+
+    if(questions.some(q=>q.answers.length<2)){
+      throw new Error("Certaines questions ne possèdent pas assez de propositions.");
+    }
+
+    window.apiGkimmoActiveExam={
+      attemptId:attempt.attempt_id,
+      evaluation,
+      questions,
+      startedAt:attempt.started_at,
+      duration:attempt.duration_minutes
+    };
+
+    renderApiExam();
+
+    list.hidden=true;
+    workspace.hidden=false;
+
+  }catch(error){
+    showMessage(
+      "evaluationListMessage",
+      error.message||String(error),
+      "error"
+    );
+  }finally{
+    button.disabled=false;
+    button.textContent="Commencer l'examen";
+  }
+}
+
+function renderApiExam(){
+  const state=window.apiGkimmoActiveExam;
+  if(!state)return;
+
+  const workspace=document.getElementById("evaluationWorkspace");
+  workspace.replaceChildren();
+
+  const title=document.createElement("h3");
+  title.textContent=state.evaluation.title;
+
+  const instructions=document.createElement("p");
+  instructions.textContent=
+    state.questions.length+" questions. "+
+    "Une seule bonne réponse par question. "+
+    "Seuil de réussite : "+state.evaluation.passing_score+"%.";
+
+  const timer=document.createElement("div");
+  timer.id="apiExamTimer";
+  timer.className="notice";
+
+  const form=document.createElement("div");
+  form.id="apiExamQuestions";
+
+  state.questions.forEach((question,index)=>{
+    const fieldset=document.createElement("fieldset");
+    fieldset.style.cssText=
+      "border:1px solid #d8c7a8;border-radius:8px;padding:15px;margin:14px 0;";
+
+    const legend=document.createElement("legend");
+    legend.textContent=
+      "Question "+(index+1)+" / "+state.questions.length+
+      " — "+question.points+" point(s)";
+
+    const questionText=document.createElement("p");
+    questionText.textContent=question.text;
+    fieldset.append(legend,questionText);
+
+    question.answers
+      .sort((a,b)=>a.position-b.position)
+      .forEach((answer,answerIndex)=>{
+        const label=document.createElement("label");
+        label.style.cssText=
+          "display:flex;gap:10px;align-items:flex-start;padding:9px;cursor:pointer;";
+
+        const radio=document.createElement("input");
+        radio.type="radio";
+        radio.name="api-question-"+question.id;
+        radio.value=answer.id;
+        radio.style.marginTop="5px";
+
+        const text=document.createElement("span");
+        text.textContent=
+          String.fromCharCode(65+answerIndex)+". "+answer.text;
+
+        label.append(radio,text);
+        fieldset.appendChild(label);
+      });
+
+    form.appendChild(fieldset);
+  });
+
+  const status=document.createElement("p");
+  status.id="apiExamStatus";
+  status.className="notice";
+  status.textContent="Répondez à toutes les questions puis soumettez votre examen.";
+
+  const submit=document.createElement("button");
+  submit.type="button";
+  submit.className="primary";
+  submit.textContent="Soumettre mon examen";
+  submit.addEventListener("click",submitApiExam);
+
+  workspace.append(title,instructions,timer,form,status,submit);
+
+  startApiExamCountdown();
+}
+
+function startApiExamCountdown(){
+  const state=window.apiGkimmoActiveExam;
+  if(!state)return;
+
+  if(window.apiExamCountdown){
+    clearInterval(window.apiExamCountdown);
+  }
+
+  const started=new Date(state.startedAt).getTime();
+  const duration=Number(state.duration||45)*60*1000;
+  const timer=document.getElementById("apiExamTimer");
+  const submit=document.querySelector("#evaluationWorkspace button.primary");
+
+  function updateTimer(){
+    const remaining=Math.max(0,started+duration-Date.now());
+    const minutes=Math.floor(remaining/60000);
+    const seconds=Math.floor((remaining%60000)/1000);
+
+    timer.textContent=
+      "Temps restant : "+
+      String(minutes).padStart(2,"0")+":"+
+      String(seconds).padStart(2,"0");
+
+    if(remaining<=0){
+      clearInterval(window.apiExamCountdown);
+      window.apiExamCountdown=null;
+      timer.textContent="Temps écoulé. Cette tentative sera clôturée comme échouée lors du prochain démarrage d'examen.";
+      submit.disabled=true;
+      document.getElementById("apiExamStatus").textContent=
+        "Le délai de 45 minutes est dépassé. Vous ne pouvez plus soumettre cette tentative.";
+    }
+  }
+
+  updateTimer();
+  window.apiExamCountdown=setInterval(updateTimer,1000);
+}
+
+async function submitApiExam(){
+  const state=window.apiGkimmoActiveExam;
+  if(!state)return;
+
+  const status=document.getElementById("apiExamStatus");
+  const button=document.querySelector("#evaluationWorkspace button.primary");
+
+  const responses=state.questions.map(question=>{
+    const selected=document.querySelector(
+      'input[name="api-question-'+question.id+'"]:checked'
+    );
+
+    return {
+      question_id:question.id,
+      answer_id:selected?selected.value:null
+    };
+  });
+
+  const unanswered=responses.filter(r=>!r.answer_id).length;
+
+  if(unanswered>0){
+    const confirmed=confirm(
+      "Il reste "+unanswered+
+      " question(s) sans réponse. Voulez-vous soumettre quand même ?"
+    );
+
+    if(!confirmed)return;
+  }
+
+  button.disabled=true;
+  status.textContent="Correction de votre examen en cours...";
+
+  try{
+    const {data,error}=await sb.rpc(
+      "submit_evaluation",
       {
-        body:{
-          question:
-            "Tu es le professeur Malik de l'Académie GKIMMO. " +
-            "Explique cette leçon de manière pédagogique et approfondie. " +
-            "Présente les notions importantes, donne des exemples concrets " +
-            "du marché immobilier malien, puis termine par un résumé. " +
-            "Ne reproduis jamais les balises HTML ni le code source. " +
-            "Réponds en français clair et naturel.",
-          lessonTitle: lesson.title || lesson.name || "Leçon",
-          lessonContent: lessonText,
-          courseTitle: currentCourse?.title || "Formation",
-          history: malikHistory
-        }
+        p_attempt_id:state.attemptId,
+        p_responses:responses
       }
     );
 
-    if(error) throw error;
+    if(error)throw error;
 
-    let answer = data?.answer || "";
+    const result=Array.isArray(data)?data[0]:data;
 
-    if(!answer){
-      throw new Error("Malik n'a pas retourné d'explication.");
+    if(!result){
+      throw new Error("Aucun résultat reçu.");
     }
 
-    // Nettoyer une éventuelle réponse HTML ou Markdown
-    const answerDoc = parser.parseFromString(answer, "text/html");
+    if(window.apiExamCountdown){
+      clearInterval(window.apiExamCountdown);
+      window.apiExamCountdown=null;
+    }
 
-    answerDoc.querySelectorAll("script,style,iframe").forEach(el => el.remove());
+    const percentage=result.total_points>0
+      ?Math.round(Number(result.score)/Number(result.total_points)*100)
+      :0;
 
-    answer = (answerDoc.body.textContent || answer)
-      .replace(/\*\*/g, "")
-      .replace(/[`#]/g, "")
-      .replace(/\s{3,}/g, "\n\n")
-      .trim();
+    status.className="notice "+(result.passed?"success":"error");
+    status.textContent=
+      (result.passed?"Félicitations ! Examen réussi. ":"Examen non validé. ")+
+      "Votre note : "+result.score+"/"+result.total_points+
+      " ("+percentage+"%). "+
+      "Seuil requis : "+state.evaluation.passing_score+"%.";
 
-    messages.textContent = answer;
+    document.querySelectorAll(
+      "#apiExamQuestions input"
+    ).forEach(input=>input.disabled=true);
 
-    malikHistory.push({
-      question: "Explique-moi cette leçon",
-      answer
-    });
-
-    status.textContent = "Explication de Malik terminée.";
-
-    tutorSpeak(answer);
+    button.disabled=true;
+    button.textContent="Examen terminé";
 
   }catch(error){
-    status.textContent =
-      "Erreur Malik AI : " + (error.message || String(error));
+    status.className="notice error";
+    status.textContent=
+      "Impossible de soumettre l'examen : "+
+      (error.message||String(error));
 
-    messages.textContent =
-      "Impossible de produire l'explication. Vérifiez la connexion au professeur IA et réessayez.";
-
-  }finally{
-    button.disabled = false;
+    button.disabled=false;
   }
 }
-function tutorAnswer(question){
-  const q=question.trim();if(!q)return;
-  const base=currentLesson?(currentLesson.content||currentLesson.lesson_content||currentLesson.description||""):"";
-  let answer="Je suis le professeur Malik. Je peux vous aider à étudier la leçon, mais je ne suis pas connecté à un service d'intelligence artificielle externe dans cette version.\n\n";
-  if(base){answer+="Voici le contenu de la leçon pour vous guider :\n\n"+base.slice(0,2500)+"\n\n";}
-  answer+="Votre question : "+q+"\n\nReformulez la notion en vos propres mots et donnez un exemple pratique dans le secteur immobilier. Cette méthode vous aidera à mieux la maîtriser.";
-  document.getElementById("malikMessages").textContent=answer;malikHistory.push({question:q,answer});tutorSpeak(answer);
-}
-function startMic(){
-  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SpeechRecognition){showMessage("malikStatus","La reconnaissance vocale n'est pas prise en charge. Utilisez le clavier.");return;}
-  const recognition=new SpeechRecognition();recognition.lang="fr-FR";recognition.interimResults=false;
-  recognition.onresult=e=>{document.getElementById("malikQuestion").value=e.results[0][0].transcript;};
-  recognition.onerror=e=>showMessage("malikStatus","Micro : "+e.error);
-  recognition.start();
-}
-function withTimeout(promise,label,ms=12000){
-  return Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" : délai dépassé ("+Math.round(ms/1000)+" s). Vérifiez la connexion Supabase et le chargement de la bibliothèque.")),ms))]);
-}
-async function initializeDashboard(){
-  try{
-    showMessage("myCoursesMessage","Vérification de la connexion et de la session...");
-    const authResult=await withTimeout(sb.auth.getSession(),"La session Supabase ne répond pas",12000);
-    const {data:{session}={},error}=authResult||{};
-    if(error)throw error;
-    if(!session){location.href="index.html";return;}
-    currentUser=session.user;
-    const profileName=currentUser.user_metadata?.full_name||currentUser.user_metadata?.name||currentUser.email||"Apprenant";
-    document.getElementById("learnerName").textContent=profileName.split(" ")[0];
-    document.getElementById("profileName").textContent=profileName;
-    document.getElementById("profileEmail").textContent=currentUser.email||"";
-    renderTutorAvatar();
-    showMessage("myCoursesMessage","Session détectée. Chargement de vos formations...");
-    await withTimeout(loadMyCourses(),"Chargement des formations",15000);
-    await withTimeout(loadCatalog(),"Chargement du catalogue",15000);
-    await withTimeout(loadPendingPayments(),"Chargement des paiements",15000);
-  }catch(error){
-    const message="Diagnostic : "+(error.message||String(error));
-    document.getElementById("profileName").textContent="Connexion indisponible";
-    document.getElementById("profileEmail").textContent=message;
-    showMessage("myCoursesMessage",message,"error");
-    showMessage("catalogMessage","Le catalogue n'a pas pu être chargé : "+message,"error");
-  }
-}
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();location.href="index.html";});
-document.getElementById("backButton").addEventListener("click",()=>setVisibleSections({courses:true}));
-document.getElementById("backToModules").addEventListener("click",returnToModules);
-document.getElementById("downloadLessonBtn").addEventListener("click",downloadCurrentLesson);
-document.getElementById("hqSend").addEventListener("click",sendHumanQuestion);
-document.getElementById("tutorExplain").addEventListener("click",tutorExplain);
-document.getElementById("tutorVoice").addEventListener("click",()=>{if("speechSynthesis" in window){speechSynthesis.cancel();tutorSpeak(document.getElementById("malikMessages").textContent);}});
-document.getElementById("tutorStop").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();document.getElementById("tutorAvatar").classList.remove("speaking");});
-document.getElementById("malikSend").addEventListener("click",async()=>{const box=document.getElementById("malikQuestion");const q=box.value.trim();if(!q)return;const status=document.getElementById("malikStatus");const messages=document.getElementById("malikMessages");status.textContent="Malik réfléchit...";box.disabled=true;try{const {data,error}=await sb.functions.invoke("malik-ai-tutor",{body:{question:q,lessonTitle:currentLesson?.title||currentLesson?.name||"Leçon",lessonContent:currentLesson?.content||currentLesson?.lesson_content||currentLesson?.description||"",courseTitle:currentCourse?.title||"Formation",history:malikHistory}});if(error)throw error;const answer=data?.answer||"Malik n'a pas pu produire de réponse.";messages.textContent=answer;malikHistory.push({question:q,answer});tutorSpeak(answer);box.value="";status.textContent="Réponse de Malik reçue.";}catch(error){status.textContent="Erreur : "+(error.message||String(error));messages.textContent="Impossible de joindre Malik pour le moment. Vérifiez la connexion et réessayez.";}finally{box.disabled=false;box.focus();}});
-
-document.getElementById("malikMic").addEventListener("click",startMic);
-initializeDashboard();
-</script>
-</body>
-</html>
