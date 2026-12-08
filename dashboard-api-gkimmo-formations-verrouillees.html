@@ -235,7 +235,13 @@ window.addEventListener("unhandledrejection", function(event) {
 <p class="muted">Académie Professionnelle de l'Immobilier GKIMMO</p>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  onload="window.apiDiagnosticMessage('Bibliothèque Supabase chargée', false)"
+  onerror="window.apiDiagnosticMessage('Échec du chargement Supabase depuis jsDelivr', true)">
+</script>
+
 <script>
 if(!window.supabase){document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');}
 </script>
