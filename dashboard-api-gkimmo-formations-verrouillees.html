@@ -77,7 +77,30 @@ button:disabled{opacity:.6;cursor:wait}
 [hidden]{display:none!important}
 </style>
 </head>
-<body>
+<body> 
+
+<div id="apiDiagnostic" style="position:sticky;top:0;z-index:99999;padding:10px;background:#fff3cd;color:#664d03;font:bold 13px Arial,sans-serif">
+  Diagnostic : JavaScript actif.
+</div>
+<script>
+window.apiDiagnosticMessage = function(message, error) {
+  var box = document.getElementById("apiDiagnostic");
+  if (!box) return;
+  box.textContent = "Diagnostic : " + message;
+  box.style.background = error ? "#fce8e6" : "#e5f5e9";
+  box.style.color = error ? "#8b2118" : "#17613a";
+};
+window.addEventListener("error", function(event) {
+  window.apiDiagnosticMessage("Erreur JavaScript : " + event.message, true);
+});
+window.addEventListener("unhandledrejection", function(event) {
+  var message = event.reason && event.reason.message
+    ? event.reason.message
+    : String(event.reason || "Erreur inconnue");
+  window.apiDiagnosticMessage("Erreur asynchrone : " + message, true);
+});
+</script>
+ 
 <header>
   <div class="learner-brand">
     <img src="file_000000009bdc81f498b60e9244f9a18a.png"
