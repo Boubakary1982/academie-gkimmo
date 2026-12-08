@@ -1597,74 +1597,146 @@ async function submitApiExam(){
   }
 }
 
-async function initializeLearnerDashboard(){
-  const profileName=document.getElementById("profileName");
-  const profileEmail=document.getElementById("profileEmail");
-  const learnerName=document.getElementById("learnerName");
-
-  try{
-    const {data:{session},error:sessionError}=await sb.auth.getSession();
-
-    if(sessionError)throw sessionError;
-
-    if(!session || !session.user){
-      window.location.href="auth.html";
-      return;
-    }
-
-    currentUser=session.user;
-
-    profileEmail.textContent=currentUser.email||"";
-
-    const {data:profile,error:profileError}=await sb
-      .from("profiles")
-      .select("full_name")
-      .eq("id",currentUser.id)
-      .maybeSingle();
-
-    if(profileError)throw profileError;
-
-    const name=profile?.full_name||
-      currentUser.user_metadata?.full_name||
-      "Apprenant";
-
-    profileName.textContent=name;
-    learnerName.textContent=name;
-
-    showMessage("myCoursesMessage","Chargement de vos formations...");
-    showMessage("catalogMessage","Chargement du catalogue...");
-
-    await Promise.all([
-      loadMyCourses(),
-      loadCatalog()
-    ]);
-
-  }catch(error){
-    console.error("Erreur du tableau de bord :",error);
-
-    profileName.textContent="Chargement impossible";
-
-    showMessage(
-      "myCoursesMessage",
-      "Erreur : "+(error.message||String(error)),
-      "error"
-    );
-
-    showMessage(
-      "catalogMessage",
-      "Impossible de charger le catalogue.",
-      "error"
-    );
-  }
-}
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
+"logoutBtn").addEventListener("click",async()=>{
   const {error}=await sb.auth.signOut();
 
   if(error){
     alert("Déconnexion impossible : "+error.message);
     return;
   }
+ 
+function withTimeout(promise, milliseconds, label) {
+  let timer;
+
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error(label + " : délai dépassé. Vérifiez la connexion."));
+      }, milliseconds);
+    })
+  ]).finally(() => clearTimeout(timer));
+}
+
+async function initializeLearnerDashboard() {
+  const profileName = document.getElementById("profileName");
+  const profileEmail = document.getElementById("profileEmail");
+  const learnerName = document.getElementById("learnerName");
+
+  showMessage("myCoursesMessage", "Connexion à votre espace...");
+  showMessage("catalogMessage", "Connexion au catalogue...");
+
+  try {
+    const sessionResult = await withTimeout(
+      sb.auth.getSession(),
+      12000,
+      "Vérification de la session"
+    );
+
+    const session = sessionResult.data?.session;
+
+    if (sessionResult.error) throw sessionResult.error;
+
+    if (!session?.user) {
+      window.location.href = "auth.html";
+      return;
+    }
+
+    currentUser = session.user;
+    profileEmail.textContent = currentUser.email || "";
+
+    const fallbackName =
+      currentUser.user_metadata?.full_name || "Apprenant";
+
+    profileName.textContent = fallbackName;
+    learnerName.textContent = fallbackName;
+
+    try {
+      const profileResult = await withTimeout(
+        sb.from("profiles")
+          .select("full_name")
+          .eq("id", currentUser.id)
+          .maybeSingle(),
+        12000,
+        "Chargement du profil"
+      );
+
+      if (profileResult.error) throw profileResult.error;
+
+      const name = profileResult.data?.full_name || fallbackName;
+      profileName.textContent = name;
+      learnerName.textContent = name;
+
+    } catch (profileError) {
+      console.error("Erreur profil :", profileError);
+      showMessage(
+        "myCoursesMessage",
+        "Profil partiellement chargé : " + profileError.message,
+        "error"
+      );
+    }
+
+    const results = await Promise.allSettled([
+      withTimeout(
+        loadMyCourses(),
+        15000,
+        "Chargement de vos formations"
+      ),
+      withTimeout(
+        loadCatalog(),
+        15000,
+        "Chargement du catalogue"
+      )
+    ]);
+
+    if (results[0].status === "rejected") {
+      showMessage(
+        "myCoursesMessage",
+        results[0].reason.message,
+        "error"
+      );
+    }
+
+    if (results[1].status === "rejected") {
+      showMessage(
+        "catalogMessage",
+        results[1].reason.message,
+        "error"
+      );
+    }
+
+  } catch (error) {
+    console.error("Erreur du tableau de bord :", error);
+
+    profileName.textContent = "Chargement impossible";
+
+    showMessage(
+      "myCoursesMessage",
+      error.message || "Impossible de charger vos formations.",
+      "error"
+    );
+
+    showMessage(
+      "catalogMessage",
+      error.message || "Impossible de charger le catalogue.",
+      "error"
+    );
+  }
+}
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await sb.auth.signOut();
+
+  if (error) {
+    alert("Déconnexion impossible : " + error.message);
+    return;
+  }
+
+  window.location.href = "auth.html";
+});
+
+initializeLearnerDashboard();
+
 
   window.location.href="auth.html";
 });
